@@ -31,4 +31,3 @@ jobs:
       with:
         name: KumokoMod-1.7.10
         path: build/libs/*.jar
-
