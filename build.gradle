@@ -1,6 +1,8 @@
+
 buildscript {
     repositories {
         mavenCentral()
+        gradlePluginPortal()
         maven {
             name = "forge"
             url = "https://minecraftforge.net"
@@ -11,7 +13,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'com.anatawa12.forge:ForgeGradle:1.2-1.1.+'
+        classpath 'com.anatawa12.forge:ForgeGradle:1.2-1.1.0'
     }
 }
 
