@@ -1,4 +1,3 @@
-
 buildscript {
     repositories {
         mavenCentral()
@@ -7,13 +6,9 @@ buildscript {
             name = "forge"
             url = "https://minecraftforge.net"
         }
-        maven {
-            name = "sonatype"
-            url = "https://sonatype.org"
-        }
     }
     dependencies {
-        classpath 'com.anatawa12.forge:ForgeGradle:1.2-1.1.0'
+        classpath 'com.anatawa12.forge:ForgeGradle:1.2-1.1.1'
     }
 }
 
@@ -44,3 +39,5 @@ processResources {
         exclude 'mcmod.info'
     }
 }
+
+
