@@ -4,7 +4,7 @@ buildscript {
         gradlePluginPortal()
         maven {
             name = "forge"
-            url = "https://minecraftforge.net"
+            url = "https://" + "maven." + "minecraftforge.net"
         }
     }
     dependencies {
@@ -39,5 +39,3 @@ processResources {
         exclude 'mcmod.info'
     }
 }
-
-
