@@ -269,9 +269,9 @@ public static class EntityTelarana extends EntitySnowball {
 }
    }
                 this.setDead();
-            }
-        }
-    }
+            
+        
+    
 
     public static class ItemOjoEspacial extends Item {
         public ItemOjoEspacial() {
@@ -298,9 +298,7 @@ public static class EntityTelarana extends EntitySnowball {
                     destY = hit.hitVec.yCoord + 0.5D;
                     destZ = hit.hitVec.zCoord - mirada.zCoord * 0.8D;
                 }
-        return stack;
-    }
-}
+        
 
                 player.setPositionAndUpdate(destX, destY, destZ);
                 player.fallDistance = 0.0F;
@@ -330,7 +328,7 @@ public static class EntityTelarana extends EntitySnowball {
 
         @Override
         public int getRequiredPermissionLevel() {
-            return 0;        return 0;
+            return 0;        
     }
 }
 }
