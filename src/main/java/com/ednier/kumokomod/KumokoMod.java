@@ -14,7 +14,6 @@ import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.init.Blocks;
@@ -114,7 +113,6 @@ public class KumokoMod {
                 player.fallDistance = 0.0F;
             }
         }
-
         @SubscribeEvent
         public void alAtacar(LivingAttackEvent event) {
             if (event.source.getEntity() instanceof EntityPlayer) {
@@ -243,51 +241,6 @@ public class KumokoMod {
         }
 
         @Override
-public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-if (!world.isRemote) {
-alternarAracne(player);
-}
-return stack;
-}
-}
-public static class ComandoKumoko extends CommandBase {
-@Override
-public String getCommandName() {
-return "kumoko";
-}
-@Override
-public String getCommandUsage(ICommandSender sender) {
-return "/kumoko";
-}
-@Override
-public void processCommand(ICommandSender sender, String[] args) {
-if (sender instanceof EntityPlayer) {
-alternarAracne((EntityPlayer) sender);
-}
-}
-@Override
-public int getRequiredPermissionLevel() {
-return 0;
-}
-}
-}
-
-Dale a **Commit changes** y revisa **Actions** para confirmar que compile en verde.
-
-<FollowUp>
-Avísame cuando salga el **check verde en GitHub Actions** (o si aparece algún mensaje) para probar el `.jar` en PojavLauncher.
-</FollowUp>
-Probar sin personalización
-
-Gemini lo que me pasaste en letras blancas debo copiarlo?
-
-Algo no salió bien. ¿Podrías volver a intentarlo?
-
-Gemini lo que me pasaste en letras blancas debo copiarlo?
-
-Sí, debes copiarlo todo (tanto el bloque oscuro de arriba como las últimas líneas que salieron en letras blancas justo debajo).
-Como el bloque se cortó un poquito al final, aquí tienes esas últimas líneas dentro de un bloque para que te sea más fácil copiarlas y pegarlas justo debajo del bloque grande anterior (donde termina en @Override):
-java
         public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
             if (!world.isRemote) {
                 alternarAracne(player);
@@ -320,13 +273,3 @@ java
         }
     }
 }
-Usa el código con precaución.
-
-Fíjate en este detalle importante al pegar:
-
-• El bloque grande anterior termina en @Override.
-• Pega este segundo bloque justo en la línea siguiente, sin dejar otro @Override repetido.
-• Además, este bloque ya trae corregido String[] args (con los corchetes []), que es obligatorio en Java para el comando /kumoko.
-Dale a Commit changes y cuéntame cómo sale en Actions.
-Avísame si te da el check verde en GitHub Actions o si aparece algún error en el log para revisarlo.
-Probar sin personalización
