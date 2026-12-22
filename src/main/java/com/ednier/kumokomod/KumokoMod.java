@@ -47,6 +47,9 @@ public class KumokoMod {
     public static Item webLauncher;
     public static Item spatialEye;
     public static Item evolutionOrb;
+    public static boolean esAracne(EntityPlayer player) {
+        return player != null && player.getEntityData().getBoolean("isArachne");
+    }
 
     public void registerRenderers() {}
     @EventHandler
