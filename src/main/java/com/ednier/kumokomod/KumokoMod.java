@@ -3,6 +3,7 @@ package com.ednier.kumokomod;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
+import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -39,6 +40,9 @@ public class KumokoMod {
     public static final String NAME = "Kumoko Mod";
     public static final String VERSION = "1.0";
 
+    @SidedProxy(clientSide = "com.ednier.kumokomod.ClientProxy")
+    public static ClientProxy proxy;
+
     public static Item lanzadorTelarana;
     public static Item ojoEspacial;
     public static Item orbeEvolucion;
@@ -58,6 +62,10 @@ public class KumokoMod {
         EventosKumoko eventos = new EventosKumoko();
         FMLCommonHandler.instance().bus().register(eventos);
         MinecraftForge.EVENT_BUS.register(eventos);
+
+        if (proxy != null) {
+            proxy.registrarRender();
+        }
     }
 
     @EventHandler
