@@ -233,7 +233,11 @@ public class KumokoMod {
             if (!world.isRemote) {
                 EntityTelarana proyectil = new EntityTelarana(world, player);
                 world.spawnEntityInWorld(proyectil);
-    public static class EntityTelarana extends EntitySnowball {
+          }
+        return stack;
+    }
+}
+public static class EntityTelarana extends EntitySnowball {
         public EntityTelarana(World world) {
             super(world);
         }
@@ -260,7 +264,10 @@ public class KumokoMod {
                 }
                 if (this.worldObj.isAirBlock(x, y, z)) {
                     this.worldObj.setBlock(x, y, z, Blocks.web);
-                }
+                 }
+}
+}
+   }
                 this.setDead();
             }
         }
@@ -291,6 +298,9 @@ public class KumokoMod {
                     destY = hit.hitVec.yCoord + 0.5D;
                     destZ = hit.hitVec.zCoord - mirada.zCoord * 0.8D;
                 }
+        return stack;
+    }
+}
 
                 player.setPositionAndUpdate(destX, destY, destZ);
                 player.fallDistance = 0.0F;
@@ -320,7 +330,11 @@ public class KumokoMod {
 
         @Override
         public int getRequiredPermissionLevel() {
-            return 0;
+            return 0;        return 0;
+    }
+}
+}
+
         }
     }
 }
