@@ -3,6 +3,7 @@ package com.ednier.kumokomod;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelSpider;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -30,8 +31,16 @@ public class ClientProxy {
         }
         if (aranaFalsa == null) return;
 
+        double interpX = player.lastTickPosX + (player.posX - player.lastTickPosX) * event.partialRenderTick;
+        double interpY = player.lastTickPosY + (player.posY - player.lastTickPosY) * event.partialRenderTick;
+        double interpZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * event.partialRenderTick;
+
+        double relX = interpX - RenderManager.renderPosX;
+        double relY = interpY - RenderManager.renderPosY;
+        double relZ = interpZ - RenderManager.renderPosZ;
+
         GL11.glPushMatrix();
-        GL11.glTranslated(event.x, event.y + 0.65D, event.z);
+        GL11.glTranslated(relX, relY + 0.65D, relZ);
         float yaw = player.prevRenderYawOffset + (player.renderYawOffset - player.prevRenderYawOffset) * event.partialRenderTick;
         GL11.glRotatef(180.0F - yaw, 0.0F, 1.0F, 0.0F);
         GL11.glScalef(0.85F, 0.85F, 0.85F);
