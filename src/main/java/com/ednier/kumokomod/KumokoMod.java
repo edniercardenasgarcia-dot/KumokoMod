@@ -14,7 +14,6 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -47,11 +46,28 @@ public class KumokoMod {
     public static Item webLauncher;
     public static Item spatialEye;
     public static Item evolutionOrb;
-    public static boolean esAracne(EntityPlayer player) {
-        return player != null && player.getEntityData().getBoolean("isArachne");
-    }
 
     public void registerRenderers() {}
+
+    public static boolean esAracne(EntityPlayer player) {
+        if (player == null) return false;
+        try {
+            return player.getDataWatcher().getWatchableObjectByte(28) == 1;
+        } catch (Exception e) {
+            return player.getEntityData().getBoolean("isArachne");
+        }
+    }
+
+    public static void setAracne(EntityPlayer player, boolean estado) {
+        if (player == null) return;
+        player.getEntityData().setBoolean("isArachne", estado);
+        try {
+            player.getDataWatcher().updateObject(28, (byte) (estado ? 1 : 0));
+        } catch (Exception e) {
+            player.getDataWatcher().addObject(28, (byte) (estado ? 1 : 0));
+        }
+    }
+
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         webLauncher = new ItemWebLauncher().setUnlocalizedName("webLauncher").setTextureName("minecraft:string").setCreativeTab(tabKumoko);
@@ -78,16 +94,21 @@ public class KumokoMod {
     public void serverLoad(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandKumoko());
     }
+
     @SubscribeEvent
     public void onPlayerLogin(PlayerLoggedInEvent event) {
-        event.player.getEntityData().setBoolean("isArachne", true);
+        setAracne(event.player, true);
         event.player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Has despertado como \u00a7dAracne\u00a7f."));
     }
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent event) {
         EntityPlayer player = event.player;
-        if (!player.getEntityData().getBoolean("isArachne")) return;
+        if (!esAracne(player)) return;
+
+        if (!player.worldObj.isRemote) {
+            setAracne(player, true);
+        }
 
         player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 1, true));
         player.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
@@ -114,7 +135,7 @@ public class KumokoMod {
     public void onAttack(LivingHurtEvent event) {
         if (event.source.getEntity() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) event.source.getEntity();
-            if (player.getEntityData().getBoolean("isArachne")) {
+            if (esAracne(player)) {
                 event.entityLiving.addPotionEffect(new PotionEffect(Potion.poison.id, 100, 1));
             }
         }
@@ -124,12 +145,13 @@ public class KumokoMod {
     public void onKill(LivingDeathEvent event) {
         if (event.source.getEntity() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) event.source.getEntity();
-            if (player.getEntityData().getBoolean("isArachne")) {
+            if (esAracne(player)) {
                 player.heal(4.0F);
                 player.getFoodStats().addStats(4, 0.5F);
             }
         }
     }
+
     public static class ItemWebLauncher extends Item {
         @Override
         public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -162,8 +184,8 @@ public class KumokoMod {
         @Override
         public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
             if (!world.isRemote) {
-                boolean current = player.getEntityData().getBoolean("isArachne");
-                player.getEntityData().setBoolean("isArachne", !current);
+                boolean current = esAracne(player);
+                setAracne(player, !current);
                 String estado = !current ? "\u00a7dAracne" : "\u00a7fHumano";
                 player.addChatMessage(new ChatComponentText("\u00a75[Evoluci\u00f3n]\u00a7f Forma actual: " + estado));
             }
@@ -177,11 +199,13 @@ public class KumokoMod {
         @Override
         public String getCommandUsage(ICommandSender sender) { return "/kumoko"; }
         @Override
+        public int getRequiredPermissionLevel() { return 0; }
+        @Override
         public void processCommand(ICommandSender sender, String[] args) {
             if (sender instanceof EntityPlayer) {
                 EntityPlayer player = (EntityPlayer) sender;
-                boolean current = player.getEntityData().getBoolean("isArachne");
-                player.getEntityData().setBoolean("isArachne", !current);
+                boolean current = esAracne(player);
+                setAracne(player, !current);
                 player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Transformaci\u00f3n alternada."));
             }
         }
