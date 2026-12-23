@@ -25,37 +25,37 @@ public class ClientProxy extends KumokoMod {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
     }
 
-    @SubscribeEvent
+        @SubscribeEvent
     public void alRenderizarJugador(RenderPlayerEvent.Post event) {
         EntityPlayer player = event.entityPlayer;
         if (!KumokoMod.esAracne(player)) return;
 
-        if (aranaFalsa == null && player.worldObj != null) {
+        if (aranaFalsa == null || aranaFalsa.worldObj != player.worldObj) {
             aranaFalsa = new EntitySpider(player.worldObj);
         }
-        if (aranaFalsa == null) return;
 
-        double interpX = player.lastTickPosX + (player.posX - player.lastTickPosX) * event.partialRenderTick;
-        double interpY = player.lastTickPosY + (player.posY - player.lastTickPosY) * event.partialRenderTick;
-        double interpZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * event.partialRenderTick;
+        aranaFalsa.posX = player.posX;
+        aranaFalsa.posY = player.posY - 0.5D;
+        aranaFalsa.posZ = player.posZ;
+        aranaFalsa.lastTickPosX = player.lastTickPosX;
+        aranaFalsa.lastTickPosY = player.lastTickPosY - 0.5D;
+        aranaFalsa.lastTickPosZ = player.lastTickPosZ;
+        aranaFalsa.prevPosX = player.prevPosX;
+        aranaFalsa.prevPosY = player.prevPosY - 0.5D;
+        aranaFalsa.prevPosZ = player.prevPosZ;
 
-        double relX = interpX - RenderManager.renderPosX;
-        double relY = interpY - RenderManager.renderPosY;
-        double relZ = interpZ - RenderManager.renderPosZ;
+        aranaFalsa.rotationYaw = player.rotationYaw;
+        aranaFalsa.prevRotationYaw = player.prevRotationYaw;
+        aranaFalsa.renderYawOffset = player.renderYawOffset;
+        aranaFalsa.prevRenderYawOffset = player.prevRenderYawOffset;
+        aranaFalsa.limbSwing = player.limbSwing;
+        aranaFalsa.limbSwingAmount = player.limbSwingAmount;
+        aranaFalsa.prevLimbSwingAmount = player.prevLimbSwingAmount;
+        aranaFalsa.ticksExisted = player.ticksExisted;
 
         GL11.glPushMatrix();
-        GL11.glTranslated(relX, relY + 0.65D, relZ);
-        float yaw = player.prevRenderYawOffset + (player.renderYawOffset - player.prevRenderYawOffset) * event.partialRenderTick;
-        GL11.glRotatef(180.0F - yaw, 0.0F, 1.0F, 0.0F);
         GL11.glScalef(0.85F, 0.85F, 0.85F);
-
-        Minecraft.getMinecraft().getTextureManager().bindTexture(TEXTURA_ARANA);
-
-        float limbSwing = player.limbSwing - player.limbSwingAmount * (1.0F - event.partialRenderTick);
-        float limbSwingAmount = player.prevLimbSwingAmount + (player.limbSwingAmount - player.prevLimbSwingAmount) * event.partialRenderTick;
-        float ageInTicks = player.ticksExisted + event.partialRenderTick;
-
-        modeloArana.render(aranaFalsa, limbSwing, limbSwingAmount, ageInTicks, 0.0F, 0.0F, 0.0625F);
+        RenderManager.instance.renderEntityWithPosYaw(aranaFalsa, 0.0D, -1.62D, 0.0D, player.rotationYaw, event.partialRenderTick);
         GL11.glPopMatrix();
     }
 }
