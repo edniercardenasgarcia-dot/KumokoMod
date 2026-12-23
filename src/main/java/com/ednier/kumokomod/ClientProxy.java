@@ -11,7 +11,7 @@ import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.opengl.GL11;
 
-public class ClientProxy {
+public class ClientProxy extends KumokoMod {
 
     private static final ResourceLocation TEXTURA_ARANA = new ResourceLocation("textures/entity/spider/spider.png");
     private final ModelSpider modeloArana = new ModelSpider();
@@ -19,6 +19,10 @@ public class ClientProxy {
 
     public void registrarRender() {
         MinecraftForge.EVENT_BUS.register(this);
+    }
+    @Override
+    public void registerRenderers() {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
     }
 
     @SubscribeEvent
