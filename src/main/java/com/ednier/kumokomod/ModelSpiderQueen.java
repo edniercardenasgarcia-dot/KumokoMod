@@ -144,12 +144,24 @@ public class ModelSpiderQueen extends ModelBase {
         head.render(scale);
         shoulderL.render(scale);
         shoulderR.render(scale);
-        for (int i = 0; i  0.0F) {
+                for (int i = 0; i != 8; i++) {
+            legUpper[i].render(scale);
+        }
+    }
+
+    @Override
+    public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entity) {
+        head.rotateAngleY = netHeadYaw * 0.017453292F;
+        head.rotateAngleX = headPitch * 0.017453292F;
+
+        shoulderL.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 0.6F * limbSwingAmount;
+        shoulderR.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + (float)Math.PI) * 0.6F * limbSwingAmount;
+        if (!(swingProgress == 0.0F)) {
             shoulderR.rotateAngleX = -MathHelper.sin(swingProgress * (float)Math.PI) * 1.8F;
         }
 
         float[] baseY = {0.55F, -0.55F, 0.22F, -0.22F, -0.22F, 0.22F, -0.55F, 0.55F};
-        for (int i = 0; i <= 7; i++) {
+        for (int i = 0; i != 8; i++) {
             float dir = (i % 2 == 0) ? 1.0F : -1.0F;
             float phase = (i / 2) * 1.1F;
             legUpper[i].rotateAngleY = baseY[i] + MathHelper.cos(limbSwing * 0.8F + phase) * 0.35F * limbSwingAmount * dir;
