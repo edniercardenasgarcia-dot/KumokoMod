@@ -155,9 +155,10 @@ public class ModelSpiderQueen extends ModelBase {
         head.rotateAngleX = headPitch * 0.017453292F;
 
         shoulderL.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 0.6F * limbSwingAmount;
-                if (!(onGround == 0.0F)) {
+                        if (!(onGround == 0.0F)) {
             shoulderR.rotateAngleX = -MathHelper.sin(onGround * (float)Math.PI) * 1.8F;
         }
+
 
         }
 
