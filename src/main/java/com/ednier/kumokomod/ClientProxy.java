@@ -65,7 +65,8 @@ public class ClientProxy extends KumokoMod.CommonProxy {
         // Ajuste exacto al suelo para que las 8 patas pisen tierra sin flotar
         GL11.glTranslatef(0.0F, -1.501F, 0.0F);
 
-        queenModel.swingProgress = player.getSwingProgress(partial);
+                queenModel.onGround = player.getSwingProgress(partial);
+
         Minecraft.getMinecraft().getTextureManager().bindTexture(SpiderQueenTexture.get());
         queenModel.render(player, limbSwing, limbAmount, age, headYaw - yaw, pitch, 0.0625F);
 
