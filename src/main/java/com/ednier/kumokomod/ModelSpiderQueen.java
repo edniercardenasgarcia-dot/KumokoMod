@@ -112,7 +112,18 @@ public class ModelSpiderQueen extends ModelBase {
         shoulderR.addBox(-0.5F, -1.5F, -2.5F, 4, 3, 5);
         shoulderR.setRotationPoint(3.8F, 4.0F, -1.0F);
         spikeR = new ModelRenderer(this, 52, 16);
-                float[] zOffsets = {-3.5F, -0.8F, 2.0F, 4.8F};
+        spikeR.addBox(2.5F, -4.5F, -1.0F, 2, 4, 2);
+        spikeR.rotateAngleZ = 0.4F;
+        shoulderR.addChild(spikeR);
+
+        armR = new ModelRenderer(this, 34, 24);
+        armR.addBox(-1.0F, 1.0F, -1.5F, 3, 8, 3);
+        shoulderR.addChild(armR);
+        clawR = new ModelRenderer(this, 46, 24);
+        clawR.addBox(-0.8F, 8.5F, -2.0F, 3, 3, 4);
+        armR.addChild(clawR);
+
+        float[] zOffsets = {-3.5F, -0.8F, 2.0F, 4.8F};
         for (int i = 0; i != 8; i++) {
             float side = (i % 2 == 0) ? -1.0F : 1.0F;
             int pair = i / 2;
@@ -133,18 +144,6 @@ public class ModelSpiderQueen extends ModelBase {
             legTip[i].addBox(-0.5F, 0F, -0.5F, 1, 6, 1);
             legTip[i].setRotationPoint(0F, 11.5F, 0F);
             legTip[i].rotateAngleZ = side * -0.10F;
-            legLower[i].addChild(legTip[i]);
-        }
-
-            legLower[i].addBox(derecha ? -1.0F : -1.0F, 0F, -1.0F, 2, 11, 2);
-            legLower[i].setRotationPoint(side * 10.2F, 0F, 0F);
-            legLower[i].rotateAngleZ = side * 0.25F;
-            legUpper[i].addChild(legLower[i]);
-
-            legTip[i] = new ModelRenderer(this, 38, 92);
-            legTip[i].addBox(-0.5F, 0F, -0.5F, 1, 6, 1);
-            legTip[i].setRotationPoint(0F, 10.5F, 0F);
-            legTip[i].rotateAngleZ = side * 0.15F;
             legLower[i].addChild(legTip[i]);
         }
     }
@@ -173,7 +172,7 @@ public class ModelSpiderQueen extends ModelBase {
             shoulderR.rotateAngleX = -MathHelper.sin(onGround * (float)Math.PI) * 1.8F;
         }
 
-        float[] baseY = {0.55F, -0.55F, 0.22F, -0.22F, -0.22F, 0.22F, -0.55F, 0.55F};
+        float[] baseY = {0.65F, -0.65F, 0.25F, -0.25F, -0.25F, 0.25F, -0.65F, 0.65F};
         for (int i = 0; i != 8; i++) {
             float dir = (i % 2 == 0) ? 1.0F : -1.0F;
             float phase = (i / 2) * 1.1F;
