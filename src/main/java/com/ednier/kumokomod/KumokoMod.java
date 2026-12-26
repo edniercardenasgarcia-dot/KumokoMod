@@ -18,6 +18,7 @@ import net.minecraft.command.ICommandSender;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.projectile.EntitySmallFireball;
 import net.minecraft.entity.projectile.EntitySnowball;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -51,6 +52,8 @@ public class KumokoMod {
     }
 
     public static CreativeTabs tabKumoko;
+    public static Item morphSelector;
+    public static Item dragonBreath;
     public static Item webLauncher;
     public static Item spatialEye;
     public static Item evolutionOrb;
@@ -74,6 +77,34 @@ public class KumokoMod {
                 return Items.spider_eye;
             }
         };
+
+        morphSelector = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    int siguiente = (getForma(player) + 1) % 5;
+                    setForma(player, siguiente);
+                    player.addChatMessage(new ChatComponentText("\u00a7d[Metamorfosis]\u00a7f Forma activa: " + getNombreForma(siguiente)));
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("morphSelector").setTextureName("nether_star").setMaxStackSize(1).setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(morphSelector, "morphSelector");
+
+        dragonBreath = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    Vec3 look = player.getLookVec();
+                    EntitySmallFireball fireball = new EntitySmallFireball(world, player, look.xCoord * 2.0D, look.yCoord * 2.0D, look.zCoord * 2.0D);
+                    fireball.posY = player.posY + player.getEyeHeight() - 0.1D;
+                    world.spawnEntityInWorld(fireball);
+                    world.playSoundAtEntity(player, "mob.ghast.fireball", 1.0F, 1.0F);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("dragonBreath").setTextureName("fire_charge").setMaxStackSize(1).setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(dragonBreath, "dragonBreath");
 
         webLauncher = new Item() {
             @Override
@@ -125,15 +156,14 @@ public class KumokoMod {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
                 if (!world.isRemote) {
-                    boolean nuevo = !esAracne(player);
-                    setAracne(player, nuevo);
-                    player.addChatMessage(new ChatComponentText(nuevo ? "\u00a75Forma Aracne ACTIVADA" : "\u00a77Forma Aracne DESACTIVADA"));
+                    int siguiente = (getForma(player) + 1) % 5;
+                    setForma(player, siguiente);
+                    player.addChatMessage(new ChatComponentText("\u00a75[Orbe]\u00a7f Transformacion: " + getNombreForma(siguiente)));
                 }
                 return stack;
             }
         }.setUnlocalizedName("evolutionOrb").setTextureName("magma_cream").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(evolutionOrb, "evolutionOrb");
-
         reinforcedSilk = new Item().setUnlocalizedName("reinforcedSilk").setTextureName("string").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(reinforcedSilk, "reinforcedSilk");
 
@@ -169,12 +199,13 @@ public class KumokoMod {
                 if (!world.isRemote) {
                     player.addPotionEffect(new PotionEffect(Potion.resistance.id, 600, 1));
                     player.addPotionEffect(new PotionEffect(Potion.damageBoost.id, 600, 1));
-                    player.addChatMessage(new ChatComponentText("\u00a74[Corona de Quitina]\u00a7f Aura de Reina Aracne activada."));
+                    player.addChatMessage(new ChatComponentText("\u00a74[Corona de Quitina]\u00a7f Aura de Reina activada."));
                 }
                 return stack;
             }
         }.setUnlocalizedName("chitinCrown").setTextureName("golden_helmet").setMaxStackSize(1).setCreativeTab(tabKumoko);
         GameRegistry.registerItem(chitinCrown, "chitinCrown");
+
         eggSac = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -239,7 +270,7 @@ public class KumokoMod {
                     mate.setPosition(player.posX + 1.5D, player.posY, player.posZ + 1.5D);
                     mate.setOwner(player);
                     world.spawnEntityInWorld(mate);
-                    player.addChatMessage(new ChatComponentText("\u00a7d[KumokoMod]\u00a7f Pareja Aracne invocada."));
+                    player.addChatMessage(new ChatComponentText("\u00a7d[KumokoMod]\u00a7f Pareja Aracne Macho invocada."));
                     if (!player.capabilities.isCreativeMode) stack.stackSize--;
                 }
                 return stack;
@@ -270,7 +301,6 @@ public class KumokoMod {
         GameRegistry.registerItem(item, nombre);
         return item;
     }
-
     @EventHandler
     public void init(FMLInitializationEvent event) {
         EntityRegistry.registerModEntity(EntityAracneMate.class, "AracneMate", 1, this, 80, 3, true);
@@ -280,6 +310,8 @@ public class KumokoMod {
         FMLCommonHandler.instance().bus().register(this);
         proxy.registerRenderers();
 
+        GameRegistry.addRecipe(new ItemStack(morphSelector), " G ", "GEG", " G ", 'G', Items.gold_ingot, 'E', Items.spider_eye);
+        GameRegistry.addRecipe(new ItemStack(dragonBreath), " F ", "FEF", " F ", 'F', Items.blaze_powder, 'E', Items.fire_charge);
         GameRegistry.addRecipe(new ItemStack(webLauncher), "SS ", "S  ", "   ", 'S', Items.string);
         GameRegistry.addRecipe(new ItemStack(spatialEye), " S ", "SES", " S ", 'S', Items.string, 'E', Items.ender_pearl);
         GameRegistry.addRecipe(new ItemStack(evolutionOrb), "OSO", "SES", "OSO", 'O', Items.spider_eye, 'S', Items.string, 'E', Items.diamond);
@@ -295,6 +327,7 @@ public class KumokoMod {
         GameRegistry.addRecipe(new ItemStack(summonVenom), " V ", "VEV", " V ", 'V', Items.fermented_spider_eye, 'E', eggSac);
         GameRegistry.addRecipe(new ItemStack(summonWeaver), " S ", "SES", " S ", 'S', reinforcedSilk, 'E', eggSac);
     }
+
     @EventHandler
     public void serverLoad(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandBase() {
@@ -308,28 +341,40 @@ public class KumokoMod {
             public void processCommand(ICommandSender sender, String[] args) {
                 if (sender instanceof EntityPlayer) {
                     EntityPlayer p = (EntityPlayer) sender;
-                    boolean nuevo = !esAracne(p);
-                    setAracne(p, nuevo);
-                    p.addChatMessage(new ChatComponentText(nuevo ? "\u00a75Forma Aracne ACTIVADA" : "\u00a77Forma Aracne DESACTIVADA"));
+                    int siguiente = (getForma(p) + 1) % 5;
+                    setForma(p, siguiente);
+                    p.addChatMessage(new ChatComponentText("\u00a75Forma actual: " + getNombreForma(siguiente)));
                 }
             }
         });
     }
 
-    public static boolean esAracne(EntityPlayer player) {
+    public static String getNombreForma(int forma) {
+        if (forma == 1) return "Spider Queen (Reina Arana)";
+        if (forma == 2) return "Reina Abeja";
+        if (forma == 3) return "Dragona Oriental";
+        if (forma == 4) return "Ave del Paraiso";
+        return "Forma Humana";
+    }
+
+    public static int getForma(EntityPlayer player) {
         try {
-            return player.getDataWatcher().getWatchableObjectByte(WATCHER_ARACNE) == 1;
+            return player.getDataWatcher().getWatchableObjectByte(WATCHER_ARACNE);
         } catch (Exception e) {
-            return false;
+            return 0;
         }
     }
 
-    public static void setAracne(EntityPlayer player, boolean valor) {
+    public static void setForma(EntityPlayer player, int valor) {
         try {
-            player.getDataWatcher().updateObject(WATCHER_ARACNE, (byte) (valor ? 1 : 0));
+            player.getDataWatcher().updateObject(WATCHER_ARACNE, (byte) valor);
         } catch (Exception e) {
-            player.getDataWatcher().addObject(WATCHER_ARACNE, (byte) (valor ? 1 : 0));
+            player.getDataWatcher().addObject(WATCHER_ARACNE, (byte) valor);
         }
+    }
+
+    public static boolean esAracne(EntityPlayer player) {
+        return getForma(player) != 0;
     }
 
     @SubscribeEvent
@@ -344,23 +389,49 @@ public class KumokoMod {
     @SubscribeEvent
     public void onPlayerLogin(PlayerLoggedInEvent event) {
         if (!event.player.worldObj.isRemote) {
-            setAracne(event.player, true);
-            event.player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Has reencarnado como Aracne. Usa /kumoko o el Orbe para alternar."));
+            setForma(event.player, 1);
+            event.player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Usa el Espejo de Metamorfosis o /kumoko para cambiar entre tus 4 transformaciones."));
         }
     }
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent event) {
         EntityPlayer p = event.player;
-        if (!esAracne(p)) return;
+        int forma = getForma(p);
+        boolean puedeVolar = (forma == 2 || forma == 3 || forma == 4);
+
+        if (!p.capabilities.isCreativeMode) {
+            if (puedeVolar && !p.capabilities.allowFlying) {
+                p.capabilities.allowFlying = true;
+                p.sendPlayerAbilities();
+            } else if (!puedeVolar && p.capabilities.allowFlying) {
+                p.capabilities.allowFlying = false;
+                p.capabilities.isFlying = false;
+                p.sendPlayerAbilities();
+            }
+        }
+
+        if (forma == 0) return;
 
         p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 1, true));
-        p.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
         p.addPotionEffect(new PotionEffect(Potion.nightVision.id, 260, 0, true));
-        if (p.isPotionActive(Potion.poison)) p.removePotionEffect(Potion.poison.id);
 
-        if (p.isCollidedHorizontally) {
-            p.motionY = 0.22D;
+        if (forma == 1) {
+            p.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
+            if (p.isPotionActive(Potion.poison)) p.removePotionEffect(Potion.poison.id);
+            if (p.isCollidedHorizontally) {
+                p.motionY = 0.22D;
+                p.fallDistance = 0.0F;
+            }
+        } else if (forma == 2) {
+            p.addPotionEffect(new PotionEffect(Potion.regeneration.id, 40, 0, true));
+            p.fallDistance = 0.0F;
+        } else if (forma == 3) {
+            p.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 60, 0, true));
+            p.addPotionEffect(new PotionEffect(Potion.damageBoost.id, 40, 1, true));
+            p.fallDistance = 0.0F;
+        } else if (forma == 4) {
+            p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 2, true));
             p.fallDistance = 0.0F;
         }
     }
@@ -369,8 +440,11 @@ public class KumokoMod {
     public void onLivingAttack(LivingAttackEvent event) {
         if (event.source.getEntity() instanceof EntityPlayer) {
             EntityPlayer p = (EntityPlayer) event.source.getEntity();
-            if (esAracne(p) && event.entityLiving != null) {
+            int forma = getForma(p);
+            if ((forma == 1 || forma == 2) && event.entityLiving != null) {
                 event.entityLiving.addPotionEffect(new PotionEffect(Potion.poison.id, 100, 1));
+            } else if (forma == 3 && event.entityLiving != null) {
+                event.entityLiving.setFire(5);
             }
         }
     }
