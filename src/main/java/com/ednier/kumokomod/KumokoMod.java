@@ -403,16 +403,13 @@ public class KumokoMod {
         EntityPlayer p = event.player;
         int forma = getForma(p);
         boolean puedeVolar = (forma == 2 || forma == 3 || forma == 4);
-
         if (!p.capabilities.isCreativeMode) {
             if (puedeVolar) {
-                p.capabilities.allowFlying = true;
-                if (!p.worldObj.isRemote) {
-                    p.sendPlayerAbilities();
-                }
-                if (p.isJumping) {
-                    p.capabilities.isFlying = true;
-                    p.motionY = 0.42D;
+                if (!p.capabilities.allowFlying) {
+                    p.capabilities.allowFlying = true;
+                    if (!p.worldObj.isRemote) {
+                        p.sendPlayerAbilities();
+                    }
                 }
             } else if (p.capabilities.allowFlying || p.capabilities.isFlying) {
                 p.capabilities.allowFlying = false;
@@ -422,6 +419,7 @@ public class KumokoMod {
                 }
             }
         }
+
 
         if (forma == 0) return;
 
