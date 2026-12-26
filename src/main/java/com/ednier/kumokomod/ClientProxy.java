@@ -3,6 +3,7 @@ package com.ednier.kumokomod;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -13,10 +14,16 @@ import org.lwjgl.opengl.GL11;
 
 public class ClientProxy extends KumokoMod.CommonProxy {
     private ModelSpiderQueen queenModel;
+    private ModelBeeQueen beeModel;
+    private ModelDragonQueen dragonModel;
+    private ModelBirdQueen birdModel;
 
     @Override
     public void registerRenderers() {
         queenModel = new ModelSpiderQueen();
+        beeModel = new ModelBeeQueen();
+        dragonModel = new ModelDragonQueen();
+        birdModel = new ModelBirdQueen();
         MinecraftForge.EVENT_BUS.register(this);
 
         RenderingRegistry.registerEntityRenderingHandler(EntityAracneMate.class, new RenderLiving(new ModelAracneMale(), 0.7F) {
@@ -47,7 +54,9 @@ public class ClientProxy extends KumokoMod.CommonProxy {
     @SubscribeEvent
     public void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         EntityPlayer player = event.entityPlayer;
-        if (player == null || !KumokoMod.esAracne(player)) return;
+        if (player == null) return;
+        int forma = KumokoMod.getForma(player);
+        if (forma == 0) return;
 
         event.setCanceled(true);
         float partial = event.partialRenderTick;
@@ -62,12 +71,30 @@ public class ClientProxy extends KumokoMod.CommonProxy {
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glRotatef(180.0F - yaw, 0.0F, 1.0F, 0.0F);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
-        GL11.glTranslatef(0.0F, -1.78F, 0.0F);
 
-        queenModel.onGround = player.getSwingProgress(partial);
+        ModelBase activeModel = queenModel;
+        ResourceLocation activeTex = SpiderQueenTexture.get();
+        float yOffset = -1.78F;
 
-        Minecraft.getMinecraft().getTextureManager().bindTexture(SpiderQueenTexture.get());
-        queenModel.render(player, limbSwing, limbAmount, age, headYaw - yaw, pitch, 0.0625F);
+        if (forma == 2) {
+            activeModel = beeModel;
+            activeTex = BeeQueenTexture.get();
+            yOffset = -1.65F;
+        } else if (forma == 3) {
+            activeModel = dragonModel;
+            activeTex = DragonQueenTexture.get();
+            yOffset = -1.55F;
+        } else if (forma == 4) {
+            activeModel = birdModel;
+            activeTex = BirdQueenTexture.get();
+            yOffset = -1.65F;
+        }
+
+        GL11.glTranslatef(0.0F, yOffset, 0.0F);
+        activeModel.onGround = player.getSwingProgress(partial);
+
+        Minecraft.getMinecraft().getTextureManager().bindTexture(activeTex);
+        activeModel.render(player, limbSwing, limbAmount, age, headYaw - yaw, pitch, 0.0625F);
 
         GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glPopMatrix();
