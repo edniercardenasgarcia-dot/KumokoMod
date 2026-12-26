@@ -7,6 +7,7 @@ import net.minecraft.util.MathHelper;
 
 public class ModelSpiderQueen extends ModelBase {
     public ModelRenderer pelvis, abdomen, eggSac, eggSacTip, abdomenArmor, mandibles;
+    public ModelRenderer stingerBase, stingerTip;
     public ModelRenderer torso, chestL, chestR, head, hairBack, crownBase, hornL, hornR, hornCenter;
     public ModelRenderer shoulderL, shoulderR, spikeL, spikeR, armL, armR, clawL, clawR;
     public ModelRenderer[] legUpper = new ModelRenderer[8];
@@ -19,7 +20,7 @@ public class ModelSpiderQueen extends ModelBase {
 
         pelvis = new ModelRenderer(this, 0, 32);
         pelvis.addBox(-4.5F, 0F, -4.5F, 9, 5, 9);
-        pelvis.setRotationPoint(0F, 9.0F, 0F);
+        pelvis.setRotationPoint(0F, 11.5F, 0F);
 
         mandibles = new ModelRenderer(this, 36, 32);
         mandibles.addBox(-3.5F, 1.0F, -6.2F, 7, 4, 3);
@@ -27,8 +28,8 @@ public class ModelSpiderQueen extends ModelBase {
 
         abdomen = new ModelRenderer(this, 0, 48);
         abdomen.addBox(-6.5F, -3.5F, 0F, 13, 10, 15);
-        abdomen.setRotationPoint(0F, 10.5F, 3.5F);
-        abdomen.rotateAngleX = -0.12F;
+        abdomen.setRotationPoint(0F, 13.0F, 3.5F);
+        abdomen.rotateAngleX = -0.10F;
 
         abdomenArmor = new ModelRenderer(this, 56, 48);
         abdomenArmor.addBox(-5.0F, -5.0F, 1.5F, 10, 2, 12);
@@ -42,9 +43,19 @@ public class ModelSpiderQueen extends ModelBase {
         eggSacTip.addBox(-3.0F, 10.0F, 4.5F, 6, 3, 6);
         abdomen.addChild(eggSacTip);
 
+        stingerBase = new ModelRenderer(this, 72, 74);
+        stingerBase.addBox(-2.0F, -2.5F, 14.0F, 4, 4, 7);
+        stingerBase.rotateAngleX = 0.25F;
+        abdomen.addChild(stingerBase);
+
+        stingerTip = new ModelRenderer(this, 96, 74);
+        stingerTip.addBox(-1.0F, -1.5F, 20.5F, 2, 2, 7);
+        stingerTip.rotateAngleX = 0.35F;
+        abdomen.addChild(stingerTip);
+
         torso = new ModelRenderer(this, 0, 16);
         torso.addBox(-3.5F, -9.0F, -2.0F, 7, 9, 4);
-        torso.setRotationPoint(0F, 9.5F, -1.0F);
+        torso.setRotationPoint(0F, 12.0F, -1.0F);
 
         chestL = new ModelRenderer(this, 22, 16);
         chestL.addBox(-3.2F, -7.2F, -3.8F, 3, 3, 2);
@@ -55,9 +66,10 @@ public class ModelSpiderQueen extends ModelBase {
         chestR.addBox(0.2F, -7.2F, -3.8F, 3, 3, 2);
         chestR.rotateAngleX = 0.15F;
         torso.addChild(chestR);
+
         head = new ModelRenderer(this, 0, 0);
         head.addBox(-3.5F, -7.0F, -3.5F, 7, 7, 7);
-        head.setRotationPoint(0F, 0.5F, -1.0F);
+        head.setRotationPoint(0F, 3.0F, -1.0F);
 
         hairBack = new ModelRenderer(this, 28, 0);
         hairBack.addBox(-4.0F, -6.0F, 1.5F, 8, 12, 3);
@@ -81,10 +93,9 @@ public class ModelSpiderQueen extends ModelBase {
         hornR.addBox(2.5F, -11.5F, -2.0F, 2, 4, 2);
         hornR.rotateAngleZ = 0.35F;
         head.addChild(hornR);
-
         shoulderL = new ModelRenderer(this, 34, 16);
         shoulderL.addBox(-3.5F, -1.5F, -2.5F, 4, 3, 5);
-        shoulderL.setRotationPoint(-3.8F, 1.5F, -1.0F);
+        shoulderL.setRotationPoint(-3.8F, 4.0F, -1.0F);
         spikeL = new ModelRenderer(this, 52, 16);
         spikeL.addBox(-4.5F, -4.5F, -1.0F, 2, 4, 2);
         spikeL.rotateAngleZ = -0.4F;
@@ -99,7 +110,7 @@ public class ModelSpiderQueen extends ModelBase {
 
         shoulderR = new ModelRenderer(this, 34, 16);
         shoulderR.addBox(-0.5F, -1.5F, -2.5F, 4, 3, 5);
-        shoulderR.setRotationPoint(3.8F, 1.5F, -1.0F);
+        shoulderR.setRotationPoint(3.8F, 4.0F, -1.0F);
         spikeR = new ModelRenderer(this, 52, 16);
         spikeR.addBox(2.5F, -4.5F, -1.0F, 2, 4, 2);
         spikeR.rotateAngleZ = 0.4F;
@@ -111,26 +122,28 @@ public class ModelSpiderQueen extends ModelBase {
         clawR = new ModelRenderer(this, 46, 24);
         clawR.addBox(-0.8F, 8.5F, -2.0F, 3, 3, 4);
         armR.addChild(clawR);
+
         float[] zOffsets = {-3.0F, -0.5F, 2.0F, 4.5F};
-        for (int i = 0; i <= 7; i++) {
+        for (int i = 0; i != 8; i++) {
             float side = (i % 2 == 0) ? -1.0F : 1.0F;
             int pair = i / 2;
+            boolean derecha = (i % 2 == 1);
 
             legUpper[i] = new ModelRenderer(this, 0, 92);
-            legUpper[i].addBox(side > 0 ? 0F : -11.0F, -1.5F, -1.5F, 11, 3, 3);
-            legUpper[i].setRotationPoint(side * 4.0F, 11.0F, zOffsets[pair]);
-            legUpper[i].rotateAngleZ = side * -0.45F;
+            legUpper[i].addBox(derecha ? 0F : -11.0F, -1.5F, -1.5F, 11, 3, 3);
+            legUpper[i].setRotationPoint(side * 4.0F, 13.0F, zOffsets[pair]);
+            legUpper[i].rotateAngleZ = side * -0.55F;
 
             legLower[i] = new ModelRenderer(this, 28, 92);
-            legLower[i].addBox(side > 0 ? -1.2F : -1.3F, 0F, -1.2F, 2, 12, 2);
-            legLower[i].setRotationPoint(side * 9.8F, -0.5F, 0F);
-            legLower[i].rotateAngleZ = side * 0.62F;
+            legLower[i].addBox(derecha ? -1.0F : -1.0F, 0F, -1.0F, 2, 11, 2);
+            legLower[i].setRotationPoint(side * 10.2F, 0F, 0F);
+            legLower[i].rotateAngleZ = side * 0.25F;
             legUpper[i].addChild(legLower[i]);
 
             legTip[i] = new ModelRenderer(this, 38, 92);
-            legTip[i].addBox(-0.8F, 0F, -0.8F, 1, 7, 1);
-            legTip[i].setRotationPoint(0F, 11.5F, 0F);
-            legTip[i].rotateAngleZ = side * -0.17F;
+            legTip[i].addBox(-0.5F, 0F, -0.5F, 1, 6, 1);
+            legTip[i].setRotationPoint(0F, 10.5F, 0F);
+            legTip[i].rotateAngleZ = side * 0.15F;
             legLower[i].addChild(legTip[i]);
         }
     }
@@ -144,7 +157,7 @@ public class ModelSpiderQueen extends ModelBase {
         head.render(scale);
         shoulderL.render(scale);
         shoulderR.render(scale);
-                for (int i = 0; i != 8; i++) {
+        for (int i = 0; i != 8; i++) {
             legUpper[i].render(scale);
         }
     }
@@ -155,7 +168,7 @@ public class ModelSpiderQueen extends ModelBase {
         head.rotateAngleX = headPitch * 0.017453292F;
 
         shoulderL.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 0.6F * limbSwingAmount;
-                                if (!(onGround == 0.0F)) {
+        if (!(onGround == 0.0F)) {
             shoulderR.rotateAngleX = -MathHelper.sin(onGround * (float)Math.PI) * 1.8F;
         }
 
@@ -167,6 +180,3 @@ public class ModelSpiderQueen extends ModelBase {
         }
     }
 }
-
-    
-
