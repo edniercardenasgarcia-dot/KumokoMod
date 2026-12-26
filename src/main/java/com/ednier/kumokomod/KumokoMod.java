@@ -367,47 +367,57 @@ public class KumokoMod {
 
     public static void setForma(EntityPlayer player, int valor) {
         try {
-            player.getDataWatcher().updateObject(WATCHER_ARACNE, (byte) valor);
-        } catch (Exception e) {
-            player.getDataWatcher().addObject(WATCHER_ARACNE, (byte) valor);
-        }
-    }
-
-    public static boolean esAracne(EntityPlayer player) {
-        return getForma(player) != 0;
-    }
-
-    @SubscribeEvent
-    public void onEntityConstructing(EntityConstructing event) {
-        if (event.entity instanceof EntityPlayer) {
-            try {
-                event.entity.getDataWatcher().addObject(WATCHER_ARACNE, (byte) 0);
-            } catch (Exception ignored) {}
-        }
-    }
-
-    @SubscribeEvent
-    public void onPlayerLogin(PlayerLoggedInEvent event) {
-        if (!event.player.worldObj.isRemote) {
-            setForma(event.player, 1);
-            event.player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Usa el Espejo de Metamorfosis o /kumoko para cambiar entre tus 4 transformaciones."));
-        }
-    }
-
-    @SubscribeEvent
+                @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent event) {
+        if (event.phase != cpw.mods.fml.common.gameevent.TickEvent.Phase.END) return;
         EntityPlayer p = event.player;
         int forma = getForma(p);
         boolean puedeVolar = (forma == 2 || forma == 3 || forma == 4);
 
         if (!p.capabilities.isCreativeMode) {
-            if (puedeVolar && !p.capabilities.allowFlying) {
+            if (puedeVolar) {
                 p.capabilities.allowFlying = true;
-                p.sendPlayerAbilities();
-            } else if (!puedeVolar && p.capabilities.allowFlying) {
+                if (!p.worldObj.isRemote) {
+                    p.sendPlayerAbilities();
+                }
+                if (p.isJumping) {
+                    p.capabilities.isFlying = true;
+                    p.motionY = 0.42D;
+                }
+            } else if (p.capabilities.allowFlying || p.capabilities.isFlying) {
                 p.capabilities.allowFlying = false;
                 p.capabilities.isFlying = false;
-                p.sendPlayerAbilities();
+                if (!p.worldObj.isRemote) {
+                    p.sendPlayerAbilities();
+                }
+            }
+        }
+
+        if (forma == 0) return;
+
+        p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 1, true));
+        p.addPotionEffect(new PotionEffect(Potion.nightVision.id, 260, 0, true));
+
+        if (forma == 1) {
+            p.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
+            if (p.isPotionActive(Potion.poison)) p.removePotionEffect(Potion.poison.id);
+            if (p.isCollidedHorizontally) {
+                p.motionY = 0.22D;
+                p.fallDistance = 0.0F;
+            }
+        } else if (forma == 2) {
+            p.addPotionEffect(new PotionEffect(Potion.regeneration.id, 40, 0, true));
+            p.fallDistance = 0.0F;
+        } else if (forma == 3) {
+            p.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 60, 0, true));
+            p.addPotionEffect(new PotionEffect(Potion.damageBoost.id, 40, 1, true));
+            p.fallDistance = 0.0F;
+        } else if (forma == 4) {
+            p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 2, true));
+            p.fallDistance = 0.0F;
+        }
+    }
+
             }
         }
 
