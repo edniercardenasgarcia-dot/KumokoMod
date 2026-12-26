@@ -9,6 +9,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
+import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -69,6 +70,7 @@ public class KumokoMod {
     public static Item summonGuard;
     public static Item summonVenom;
     public static Item summonWeaver;
+
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         tabKumoko = new CreativeTabs("tabKumoko") {
@@ -131,7 +133,6 @@ public class KumokoMod {
             }
         }.setUnlocalizedName("webLauncher").setTextureName("string").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(webLauncher, "webLauncher");
-
         spatialEye = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -164,6 +165,7 @@ public class KumokoMod {
             }
         }.setUnlocalizedName("evolutionOrb").setTextureName("magma_cream").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(evolutionOrb, "evolutionOrb");
+
         reinforcedSilk = new Item().setUnlocalizedName("reinforcedSilk").setTextureName("string").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(reinforcedSilk, "reinforcedSilk");
 
@@ -367,9 +369,37 @@ public class KumokoMod {
 
     public static void setForma(EntityPlayer player, int valor) {
         try {
-                @SubscribeEvent
+            player.getDataWatcher().updateObject(WATCHER_ARACNE, (byte) valor);
+        } catch (Exception e) {
+            player.getDataWatcher().addObject(WATCHER_ARACNE, (byte) valor);
+        }
+    }
+
+    public static boolean esAracne(EntityPlayer player) {
+        return getForma(player) != 0;
+    }
+
+    @SubscribeEvent
+    public void onEntityConstructing(EntityConstructing event) {
+        if (event.entity instanceof EntityPlayer) {
+            try {
+                event.entity.getDataWatcher().addObject(WATCHER_ARACNE, (byte) 0);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLogin(PlayerLoggedInEvent event) {
+        if (!event.player.worldObj.isRemote) {
+            setForma(event.player, 1);
+            event.player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Usa el Selector de Metamorfosis o /kumoko para cambiar entre tus 4 transformaciones."));
+        }
+    }
+
+    @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent event) {
-        if (event.phase != cpw.mods.fml.common.gameevent.TickEvent.Phase.END) return;
+        if (event.phase != Phase.END) return;
         EntityPlayer p = event.player;
         int forma = getForma(p);
         boolean puedeVolar = (forma == 2 || forma == 3 || forma == 4);
@@ -390,34 +420,6 @@ public class KumokoMod {
                 if (!p.worldObj.isRemote) {
                     p.sendPlayerAbilities();
                 }
-            }
-        }
-
-        if (forma == 0) return;
-
-        p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 1, true));
-        p.addPotionEffect(new PotionEffect(Potion.nightVision.id, 260, 0, true));
-
-        if (forma == 1) {
-            p.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
-            if (p.isPotionActive(Potion.poison)) p.removePotionEffect(Potion.poison.id);
-            if (p.isCollidedHorizontally) {
-                p.motionY = 0.22D;
-                p.fallDistance = 0.0F;
-            }
-        } else if (forma == 2) {
-            p.addPotionEffect(new PotionEffect(Potion.regeneration.id, 40, 0, true));
-            p.fallDistance = 0.0F;
-        } else if (forma == 3) {
-            p.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 60, 0, true));
-            p.addPotionEffect(new PotionEffect(Potion.damageBoost.id, 40, 1, true));
-            p.fallDistance = 0.0F;
-        } else if (forma == 4) {
-            p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 2, true));
-            p.fallDistance = 0.0F;
-        }
-    }
-
             }
         }
 
