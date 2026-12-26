@@ -13,7 +13,6 @@ import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import java.util.List;
-import net.minecraft.block.Block;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.creativetab.CreativeTabs;
@@ -43,8 +42,13 @@ public class KumokoMod {
     public static final String VERSION = "1.0";
     public static final int WATCHER_ARACNE = 28;
 
-    @SidedProxy(clientSide = "com.ednier.kumokomod.ClientProxy", serverSide = "com.ednier.kumokomod.KumokoMod")
-    public static KumokoMod proxy;
+    @SidedProxy(clientSide = "com.ednier.kumokomod.ClientProxy", serverSide = "com.ednier.kumokomod.KumokoMod$CommonProxy")
+    public static CommonProxy proxy;
+
+    public static class CommonProxy {
+        public void registerRenderers() {
+        }
+    }
 
     public static CreativeTabs tabKumoko;
     public static Item webLauncher;
@@ -55,15 +59,13 @@ public class KumokoMod {
     public static Item puppetThreads;
     public static Item bondRing;
     public static Item arachnidNectar;
+    public static Item nectarAracnido;
     public static Item reinforcedSilk;
     public static Item chitinCrown;
     public static Item summonMate;
     public static Item summonGuard;
     public static Item summonVenom;
     public static Item summonWeaver;
-
-    public void registerRenderers() {
-    }
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         tabKumoko = new CreativeTabs("tabKumoko") {
@@ -146,8 +148,9 @@ public class KumokoMod {
                 }
                 return stack;
             }
-        }.setUnlocalizedName("arachnidNectar").setTextureName("honey_bottle").setCreativeTab(tabKumoko);
+        }.setUnlocalizedName("arachnidNectar").setTextureName("potion_bottle_drinkable").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(arachnidNectar, "arachnidNectar");
+        nectarAracnido = arachnidNectar;
 
         venomStinger = new Item() {
             @Override
