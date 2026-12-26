@@ -311,6 +311,7 @@ public class KumokoMod {
         MinecraftForge.EVENT_BUS.register(this);
         FMLCommonHandler.instance().bus().register(this);
         proxy.registerRenderers();
+        GameRegistry.addRecipe(new ItemStack(morphSelector), " I ", "IEI", " I ", 'I', Items.iron_ingot, 'E', Items.spider_eye);
 
         GameRegistry.addRecipe(new ItemStack(morphSelector), " G ", "GEG", " G ", 'G', Items.gold_ingot, 'E', Items.spider_eye);
         GameRegistry.addRecipe(new ItemStack(dragonBreath), " F ", "FEF", " F ", 'F', Items.blaze_powder, 'E', Items.fire_charge);
