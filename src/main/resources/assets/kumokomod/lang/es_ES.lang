@@ -1,0 +1,19 @@
+itemGroup.tabKumoko=KumokoMod - Reino Aracne
+
+item.webLauncher.name=Lanzatelaranas
+item.spatialEye.name=Ojo Espacial
+item.evolutionOrb.name=Orbe de Evolucion Aracne
+item.venomStinger.name=Aguijon Venenoso
+item.eggSac.name=Saco de Huevos Aracne
+item.puppetThreads.name=Hilos de Marioneta
+item.bondRing.name=Anillo de Vinculo
+item.arachnidNectar.name=Nectar Aracnido
+item.reinforcedSilk.name=Seda Reforzada
+item.chitinCrown.name=Corona de Quitina
+item.summonMate.name=Invocar Pareja Aracne
+item.summonGuard.name=Invocar Arana Guardiana Blindada
+item.summonVenom.name=Invocar Arana de Aguijon Venenoso
+item.summonWeaver.name=Invocar Arana Tejedora
+
+entity.kumokomod.AracneMate.name=Pareja Aracne
+entity.kumokomod.SpiderMinion.name=Subdito Aracne
