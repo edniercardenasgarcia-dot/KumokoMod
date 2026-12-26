@@ -10,6 +10,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
+import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -25,13 +26,17 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityEvent.EntityConstructing;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+
 @Mod(modid = KumokoMod.MODID, name = "KumokoMod", version = KumokoMod.VERSION)
 public class KumokoMod {
     public static final String MODID = "kumokomod";
@@ -45,6 +50,17 @@ public class KumokoMod {
     public static Item webLauncher;
     public static Item spatialEye;
     public static Item evolutionOrb;
+    public static Item venomStinger;
+    public static Item eggSac;
+    public static Item puppetThreads;
+    public static Item bondRing;
+    public static Item arachnidNectar;
+    public static Item reinforcedSilk;
+    public static Item chitinCrown;
+    public static Item summonMate;
+    public static Item summonGuard;
+    public static Item summonVenom;
+    public static Item summonWeaver;
 
     public void registerRenderers() {
     }
@@ -61,15 +77,15 @@ public class KumokoMod {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
                 if (!esAracne(player)) return stack;
-                world.playSoundAtEntity(player, "random.bow", 0.5F, 0.4F / (itemRand.nextFloat() * 0.4F + 0.8F));
+                world.playSoundAtEntity(player, "random.bow", 0.7F, 1.2F);
                 if (!world.isRemote) {
                     world.spawnEntityInWorld(new EntitySnowball(world, player) {
                         @Override
-                        protected void onImpact(MovingObjectPosition pos) {
+                        protected void onImpact(MovingObjectPosition mop) {
                             if (!this.worldObj.isRemote) {
-                                int x = pos.blockX;
-                                int y = pos.blockY + 1;
-                                int z = pos.blockZ;
+                                int x = (int) Math.floor(this.posX);
+                                int y = (int) Math.floor(this.posY);
+                                int z = (int) Math.floor(this.posZ);
                                 if (this.worldObj.isAirBlock(x, y, z)) {
                                     this.worldObj.setBlock(x, y, z, Blocks.web);
                                 }
@@ -80,14 +96,18 @@ public class KumokoMod {
                 }
                 return stack;
             }
-        }.setUnlocalizedName("webLauncher").setTextureName("minecraft:string").setCreativeTab(tabKumoko).setMaxStackSize(1);
+        }.setUnlocalizedName("webLauncher").setTextureName("string").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(webLauncher, "webLauncher");
+
         spatialEye = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
                 if (!esAracne(player)) return stack;
                 if (!world.isRemote) {
-                    MovingObjectPosition mop = player.rayTrace(25.0D, 1.0F);
+                    Vec3 pos = Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ);
+                    Vec3 look = player.getLookVec();
+                    Vec3 end = pos.addVector(look.xCoord * 35.0D, look.yCoord * 35.0D, look.zCoord * 35.0D);
+                    MovingObjectPosition mop = world.rayTraceBlocks(pos, end);
                     if (mop != null && mop.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
                         player.setPositionAndUpdate(mop.blockX + 0.5D, mop.blockY + 1.0D, mop.blockZ + 0.5D);
                         world.playSoundAtEntity(player, "mob.endermen.portal", 1.0F, 1.0F);
@@ -96,7 +116,7 @@ public class KumokoMod {
                 }
                 return stack;
             }
-        }.setUnlocalizedName("spatialEye").setTextureName("minecraft:ender_eye").setCreativeTab(tabKumoko).setMaxStackSize(1);
+        }.setUnlocalizedName("spatialEye").setTextureName("ender_eye").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(spatialEye, "spatialEye");
 
         evolutionOrb = new Item() {
@@ -105,24 +125,173 @@ public class KumokoMod {
                 if (!world.isRemote) {
                     boolean nuevo = !esAracne(player);
                     setAracne(player, nuevo);
-                    player.addChatMessage(new ChatComponentText(nuevo ? "\u00a75\u00a1Evolucionaste a Aracne!" : "\u00a77Volviste a forma Humana."));
+                    player.addChatMessage(new ChatComponentText(nuevo ? "\u00a75Forma Aracne ACTIVADA" : "\u00a77Forma Aracne DESACTIVADA"));
                 }
                 return stack;
             }
-        }.setUnlocalizedName("evolutionOrb").setTextureName("minecraft:magma_cream").setCreativeTab(tabKumoko).setMaxStackSize(1);
+        }.setUnlocalizedName("evolutionOrb").setTextureName("magma_cream").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(evolutionOrb, "evolutionOrb");
+
+        reinforcedSilk = new Item().setUnlocalizedName("reinforcedSilk").setTextureName("string").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(reinforcedSilk, "reinforcedSilk");
+
+        arachnidNectar = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    player.heal(8.0F);
+                    player.getFoodStats().addStats(6, 0.8F);
+                    player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 160, 1));
+                    if (!player.capabilities.isCreativeMode) stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("arachnidNectar").setTextureName("honey_bottle").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(arachnidNectar, "arachnidNectar");
+
+        venomStinger = new Item() {
+            @Override
+            public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
+                target.addPotionEffect(new PotionEffect(Potion.poison.id, 160, 2));
+                target.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 100, 1));
+                target.attackEntityFrom(DamageSource.causeMobDamage(attacker), 7.0F);
+                return true;
+            }
+        }.setUnlocalizedName("venomStinger").setTextureName("fermented_spider_eye").setMaxStackSize(1).setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(venomStinger, "venomStinger");
+
+        chitinCrown = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    player.addPotionEffect(new PotionEffect(Potion.resistance.id, 600, 1));
+                    player.addPotionEffect(new PotionEffect(Potion.damageBoost.id, 600, 1));
+                    player.addChatMessage(new ChatComponentText("\u00a74[Corona de Quitina]\u00a7f Aura de Reina Aracne activada."));
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("chitinCrown").setTextureName("golden_helmet").setMaxStackSize(1).setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(chitinCrown, "chitinCrown");
+        eggSac = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    for (int i = 0; i != 3; i++) {
+                        EntitySpiderMinion cria = new EntitySpiderMinion(world);
+                        cria.setPosition(player.posX + (i - 1), player.posY, player.posZ + 1.0D);
+                        cria.setupType(0, player.getCommandSenderName());
+                        world.spawnEntityInWorld(cria);
+                    }
+                    player.addChatMessage(new ChatComponentText("\u00a7d[Saco de Huevos]\u00a7f Han nacido 3 Crias Aracne."));
+                    if (!player.capabilities.isCreativeMode) stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("eggSac").setTextureName("slime_ball").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(eggSac, "eggSac");
+
+        puppetThreads = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    AxisAlignedBB box = player.boundingBox.expand(10.0D, 6.0D, 10.0D);
+                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntityAracneMate) && !(ent instanceof EntitySpiderMinion)) {
+                            ent.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 140, 4));
+                            ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 4.0F);
+                        }
+                    }
+                    player.addChatMessage(new ChatComponentText("\u00a75[Hilos de Marioneta]\u00a7f Enemigos cercanos inmovilizados."));
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("puppetThreads").setTextureName("lead").setMaxStackSize(1).setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(puppetThreads, "puppetThreads");
+
+        bondRing = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    AxisAlignedBB box = player.boundingBox.expand(40.0D, 20.0D, 40.0D);
+                    List lista = world.getEntitiesWithinAABB(EntityAracneMate.class, box);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityAracneMate mate = (EntityAracneMate) lista.get(i);
+                        mate.setPositionAndUpdate(player.posX + 1.0D, player.posY, player.posZ + 1.0D);
+                        mate.heal(20.0F);
+                    }
+                    player.addChatMessage(new ChatComponentText("\u00a7d[Anillo de Vinculo]\u00a7f Llamaste a tu pareja Aracne."));
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("bondRing").setTextureName("gold_nugget").setMaxStackSize(1).setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(bondRing, "bondRing");
+
+        summonMate = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    EntityAracneMate mate = new EntityAracneMate(world);
+                    mate.setPosition(player.posX + 1.5D, player.posY, player.posZ + 1.5D);
+                    mate.setOwner(player);
+                    world.spawnEntityInWorld(mate);
+                    player.addChatMessage(new ChatComponentText("\u00a7d[KumokoMod]\u00a7f Pareja Aracne invocada."));
+                    if (!player.capabilities.isCreativeMode) stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("summonMate").setTextureName("spawn_egg").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(summonMate, "summonMate");
+
+        summonGuard = crearInvocador("summonGuard", 1, "Arana Guardiana Blindada");
+        summonVenom = crearInvocador("summonVenom", 2, "Arana de Aguijon Venenoso");
+        summonWeaver = crearInvocador("summonWeaver", 3, "Arana Tejedora");
     }
+
+    private Item crearInvocador(String nombre, final int tipo, final String titulo) {
+        Item item = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    EntitySpiderMinion minion = new EntitySpiderMinion(world);
+                    minion.setPosition(player.posX + 1.2D, player.posY, player.posZ + 1.2D);
+                    minion.setupType(tipo, player.getCommandSenderName());
+                    world.spawnEntityInWorld(minion);
+                    player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Invocada: " + titulo));
+                    if (!player.capabilities.isCreativeMode) stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName(nombre).setTextureName("spawn_egg").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(item, nombre);
+        return item;
+    }
+
     @EventHandler
     public void init(FMLInitializationEvent event) {
+        EntityRegistry.registerModEntity(EntityAracneMate.class, "AracneMate", 1, this, 80, 3, true);
+        EntityRegistry.registerModEntity(EntitySpiderMinion.class, "SpiderMinion", 2, this, 80, 3, true);
+
         MinecraftForge.EVENT_BUS.register(this);
         FMLCommonHandler.instance().bus().register(this);
         proxy.registerRenderers();
 
-        GameRegistry.addRecipe(new ItemStack(webLauncher), " S ", "SFS", " S ", 'S', Items.string, 'F', Items.spider_eye);
-        GameRegistry.addRecipe(new ItemStack(spatialEye), " E ", "EPE", " E ", 'E', Items.ender_pearl, 'P', Items.spider_eye);
-        GameRegistry.addRecipe(new ItemStack(evolutionOrb), " D ", "DSD", " D ", 'D', Items.diamond, 'S', Items.fermented_spider_eye);
+        GameRegistry.addRecipe(new ItemStack(webLauncher), "SS ", "S  ", "   ", 'S', Items.string);
+        GameRegistry.addRecipe(new ItemStack(spatialEye), " S ", "SES", " S ", 'S', Items.string, 'E', Items.ender_pearl);
+        GameRegistry.addRecipe(new ItemStack(evolutionOrb), "OSO", "SES", "OSO", 'O', Items.spider_eye, 'S', Items.string, 'E', Items.diamond);
+        GameRegistry.addRecipe(new ItemStack(reinforcedSilk, 2), "SS", "SS", 'S', Items.string);
+        GameRegistry.addRecipe(new ItemStack(arachnidNectar), " O ", "ASA", " B ", 'O', Items.spider_eye, 'A', Items.sugar, 'S', reinforcedSilk, 'B', Items.glass_bottle);
+        GameRegistry.addRecipe(new ItemStack(venomStinger), "  O", " F ", "S  ", 'O', Items.spider_eye, 'F', Items.fermented_spider_eye, 'S', Items.stick);
+        GameRegistry.addRecipe(new ItemStack(chitinCrown), "O O", "SGS", 'O', Items.spider_eye, 'S', reinforcedSilk, 'G', Items.gold_ingot);
+        GameRegistry.addRecipe(new ItemStack(eggSac), "SSS", "SNS", "SSS", 'S', reinforcedSilk, 'N', arachnidNectar);
+        GameRegistry.addRecipe(new ItemStack(puppetThreads), "S S", " R ", "S S", 'S', reinforcedSilk, 'R', Items.redstone);
+        GameRegistry.addRecipe(new ItemStack(bondRing), " G ", "GNG", " G ", 'G', Items.gold_ingot, 'N', arachnidNectar);
+        GameRegistry.addRecipe(new ItemStack(summonMate), "ONO", "NGN", "ONO", 'O', Items.spider_eye, 'N', arachnidNectar, 'G', Items.diamond);
+        GameRegistry.addRecipe(new ItemStack(summonGuard), " I ", "IEI", " I ", 'I', Items.iron_ingot, 'E', eggSac);
+        GameRegistry.addRecipe(new ItemStack(summonVenom), " V ", "VEV", " V ", 'V', Items.fermented_spider_eye, 'E', eggSac);
+        GameRegistry.addRecipe(new ItemStack(summonWeaver), " S ", "SES", " S ", 'S', reinforcedSilk, 'E', eggSac);
     }
-
     @EventHandler
     public void serverLoad(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandBase() {
@@ -143,6 +312,7 @@ public class KumokoMod {
             }
         });
     }
+
     public static boolean esAracne(EntityPlayer player) {
         try {
             return player.getDataWatcher().getWatchableObjectByte(WATCHER_ARACNE) == 1;
@@ -175,6 +345,7 @@ public class KumokoMod {
             event.player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Has reencarnado como Aracne. Usa /kumoko o el Orbe para alternar."));
         }
     }
+
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent event) {
         EntityPlayer p = event.player;
