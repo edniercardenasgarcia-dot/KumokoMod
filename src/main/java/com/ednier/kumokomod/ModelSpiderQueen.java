@@ -155,11 +155,8 @@ public class ModelSpiderQueen extends ModelBase {
         head.rotateAngleX = headPitch * 0.017453292F;
 
         shoulderL.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 0.6F * limbSwingAmount;
-                        if (!(onGround == 0.0F)) {
+                                if (!(onGround == 0.0F)) {
             shoulderR.rotateAngleX = -MathHelper.sin(onGround * (float)Math.PI) * 1.8F;
-        }
-
-
         }
 
         float[] baseY = {0.55F, -0.55F, 0.22F, -0.22F, -0.22F, 0.22F, -0.55F, 0.55F};
@@ -168,5 +165,8 @@ public class ModelSpiderQueen extends ModelBase {
             float phase = (i / 2) * 1.1F;
             legUpper[i].rotateAngleY = baseY[i] + MathHelper.cos(limbSwing * 0.8F + phase) * 0.35F * limbSwingAmount * dir;
         }
+    }
+}
+
     }
 }
