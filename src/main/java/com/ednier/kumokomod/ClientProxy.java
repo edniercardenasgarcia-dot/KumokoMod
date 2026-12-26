@@ -19,14 +19,14 @@ public class ClientProxy extends KumokoMod.CommonProxy {
         queenModel = new ModelSpiderQueen();
         MinecraftForge.EVENT_BUS.register(this);
 
-        // Renderizado para el Aracne Macho (Pareja) y las Crias / Aranas Guardianas
-        RenderingRegistry.registerEntityRenderingHandler(EntityAracneMate.class, new RenderLiving(new ModelSpiderQueen(), 0.7F) {
+        RenderingRegistry.registerEntityRenderingHandler(EntityAracneMate.class, new RenderLiving(new ModelAracneMale(), 0.7F) {
             @Override
             protected ResourceLocation getEntityTexture(Entity entity) {
                 return SpiderQueenTexture.get();
             }
             @Override
             protected void preRenderCallback(net.minecraft.entity.EntityLivingBase e, float f) {
+                GL11.glTranslatef(0.0F, 0.25F, 0.0F);
                 GL11.glScalef(0.95F, 1.05F, 0.95F);
             }
         });
@@ -62,10 +62,9 @@ public class ClientProxy extends KumokoMod.CommonProxy {
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glRotatef(180.0F - yaw, 0.0F, 1.0F, 0.0F);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
-        // Ajuste exacto al suelo para que las 8 patas pisen tierra sin flotar
-        GL11.glTranslatef(0.0F, -1.501F, 0.0F);
+        GL11.glTranslatef(0.0F, -1.78F, 0.0F);
 
-                queenModel.onGround = player.getSwingProgress(partial);
+        queenModel.onGround = player.getSwingProgress(partial);
 
         Minecraft.getMinecraft().getTextureManager().bindTexture(SpiderQueenTexture.get());
         queenModel.render(player, limbSwing, limbAmount, age, headYaw - yaw, pitch, 0.0625F);
