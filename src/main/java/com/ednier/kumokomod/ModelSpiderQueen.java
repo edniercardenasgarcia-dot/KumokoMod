@@ -112,29 +112,30 @@ public class ModelSpiderQueen extends ModelBase {
         shoulderR.addBox(-0.5F, -1.5F, -2.5F, 4, 3, 5);
         shoulderR.setRotationPoint(3.8F, 4.0F, -1.0F);
         spikeR = new ModelRenderer(this, 52, 16);
-        spikeR.addBox(2.5F, -4.5F, -1.0F, 2, 4, 2);
-        spikeR.rotateAngleZ = 0.4F;
-        shoulderR.addChild(spikeR);
-
-        armR = new ModelRenderer(this, 34, 24);
-        armR.addBox(-1.0F, 1.0F, -1.5F, 3, 8, 3);
-        shoulderR.addChild(armR);
-        clawR = new ModelRenderer(this, 46, 24);
-        clawR.addBox(-0.8F, 8.5F, -2.0F, 3, 3, 4);
-        armR.addChild(clawR);
-
-        float[] zOffsets = {-3.0F, -0.5F, 2.0F, 4.5F};
+                float[] zOffsets = {-3.5F, -0.8F, 2.0F, 4.8F};
         for (int i = 0; i != 8; i++) {
             float side = (i % 2 == 0) ? -1.0F : 1.0F;
             int pair = i / 2;
             boolean derecha = (i % 2 == 1);
 
             legUpper[i] = new ModelRenderer(this, 0, 92);
-            legUpper[i].addBox(derecha ? 0F : -11.0F, -1.5F, -1.5F, 11, 3, 3);
+            legUpper[i].addBox(derecha ? 0F : -12.0F, -1.5F, -1.5F, 12, 3, 3);
             legUpper[i].setRotationPoint(side * 4.0F, 13.0F, zOffsets[pair]);
-            legUpper[i].rotateAngleZ = side * -0.55F;
+            legUpper[i].rotateAngleZ = side * -0.45F;
 
             legLower[i] = new ModelRenderer(this, 28, 92);
+            legLower[i].addBox(-1.0F, 0F, -1.0F, 2, 12, 2);
+            legLower[i].setRotationPoint(side * 11.2F, 0F, 0F);
+            legLower[i].rotateAngleZ = side * 0.65F;
+            legUpper[i].addChild(legLower[i]);
+
+            legTip[i] = new ModelRenderer(this, 38, 92);
+            legTip[i].addBox(-0.5F, 0F, -0.5F, 1, 6, 1);
+            legTip[i].setRotationPoint(0F, 11.5F, 0F);
+            legTip[i].rotateAngleZ = side * -0.10F;
+            legLower[i].addChild(legTip[i]);
+        }
+
             legLower[i].addBox(derecha ? -1.0F : -1.0F, 0F, -1.0F, 2, 11, 2);
             legLower[i].setRotationPoint(side * 10.2F, 0F, 0F);
             legLower[i].rotateAngleZ = side * 0.25F;
