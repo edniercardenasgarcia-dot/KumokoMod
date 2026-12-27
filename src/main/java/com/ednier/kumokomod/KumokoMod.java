@@ -434,8 +434,32 @@ public class KumokoMod {
                     AxisAlignedBB box = player.boundingBox.expand(6.0D, 3.0D, 6.0D);
                     List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
                     for (int i = 0; i != lista.size(); i++) {
-                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                                                EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion)) {
+                            int x = MathHelper.floor_double(ent.posX);
+                            int y = MathHelper.floor_double(ent.posY);
+                            int z = MathHelper.floor_double(ent.posZ);
+                            if (world.isAirBlock(x, y, z)) {
+                                world.setBlock(x, y, z, Blocks.web);
+                            }
+                        }
+                    }
+                    stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("webBomb").setTextureName("slime_ball").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(webBomb, "webBomb");
+
+        queenElixir = new ItemFood(14, 1.2F, false).setAlwaysEdible().setPotionEffect(Potion.regeneration.id, 20, 2, 1.0F).setUnlocalizedName("queenElixir").setTextureName("potion_bottle_drinkable").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(queenElixir, "queenElixir");
+
+        chitinCore = new Item().setUnlocalizedName("chitinCore").setTextureName("nether_star").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(chitinCore, "chitinCore");
+    }
+
     private Item crearInvocador(String nombre, final int tipo, final String titulo) {
+
         Item item = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
