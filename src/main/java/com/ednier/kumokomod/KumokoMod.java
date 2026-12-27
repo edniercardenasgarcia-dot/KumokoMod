@@ -440,6 +440,14 @@ public class KumokoMod {
                         if (ent != player && !(ent instanceof EntitySpeciesBaby)) {
                             ent.motionY = 0.8D;
                                 }
+                                chitinCore = new Item().setUnlocalizedName("chitinCore").setTextureName("nether_star").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(chitinCore, "chitinCore");
+    }
+    }
+
+    private Item crearInvocador(String nombre, final int tipo, final String titulo) {
+
+
 
     private Item crearInvocador(String nombre, final int tipo, final String titulo) {
         Item item = new Item() {
