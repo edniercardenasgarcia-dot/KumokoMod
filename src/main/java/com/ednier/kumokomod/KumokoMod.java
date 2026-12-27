@@ -477,41 +477,40 @@ public class KumokoMod {
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
                 if (!world.isRemote) {
                     EntitySpiderMinion minion = new EntitySpiderMinion(world);
-                    minion.setPosition(player.posX + 1.2D, player.posY, player.posZ + 1.2D);
-                    minion.setupType(tipo, player.getCommandSenderName());
-                    world.spawnEntityInWorld(minion);
-                    player.addChatMessage(new ChatComponentText(titulo));
-                    stack.stackSize--;
-                }
-                return stack;
-            }
-        }.setUnlocalizedName(nombre).setTextureName("spawn_egg").setCreativeTab(tabKumoko);
-        return item;
-    }
+                            GameRegistry.addShapedRecipe(new ItemStack(morphSelector, 1), new Object[]{ " I ", "IOI", " I ", Character.valueOf('I'), Items.iron_ingot, Character.valueOf('O'), Items.spider_eye });
+        GameRegistry.addShapedRecipe(new ItemStack(reinforcedSilk, 2), new Object[]{ "SS", "SS", Character.valueOf('S'), Items.string });
+        GameRegistry.addShapedRecipe(new ItemStack(arachnidNectar, 1), new Object[]{ " S ", "SFS", " B ", Character.valueOf('S'), Items.sugar, Character.valueOf('F'), Items.fermented_spider_eye, Character.valueOf('B'), Items.glass_bottle });
+        GameRegistry.addShapedRecipe(new ItemStack(webLauncher, 1), new Object[]{ " R ", "RIR", " S ", Character.valueOf('R'), reinforcedSilk, Character.valueOf('I'), Items.iron_ingot, Character.valueOf('S'), Items.string });
+        GameRegistry.addShapedRecipe(new ItemStack(spatialEye, 1), new Object[]{ " R ", "RER", " R ", Character.valueOf('R'), reinforcedSilk, Character.valueOf('E'), Items.ender_eye });
+        GameRegistry.addShapedRecipe(new ItemStack(dragonBreath, 1), new Object[]{ " R ", "RFR", " B ", Character.valueOf('R'), Items.redstone, Character.valueOf('F'), Items.fire_charge, Character.valueOf('B'), Items.blaze_rod });
+        GameRegistry.addShapedRecipe(new ItemStack(evolutionOrb, 1), new Object[]{ " N ", "NDN", " N ", Character.valueOf('N'), arachnidNectar, Character.valueOf('D'), Items.diamond });
+        GameRegistry.addShapedRecipe(new ItemStack(venomStinger, 1), new Object[]{ "  F", " N ", "S  ", Character.valueOf('F'), Items.fermented_spider_eye, Character.valueOf('N'), arachnidNectar, Character.valueOf('S'), Items.stick });
+        GameRegistry.addShapedRecipe(new ItemStack(chitinCrown, 1), new Object[]{ "RRR", "RGR", Character.valueOf('R'), reinforcedSilk, Character.valueOf('G'), Items.gold_ingot });
+        GameRegistry.addShapedRecipe(new ItemStack(eggSac, 1), new Object[]{ " R ", "RER", " R ", Character.valueOf('R'), reinforcedSilk, Character.valueOf('E'), Items.egg });
+        GameRegistry.addShapedRecipe(new ItemStack(puppetThreads, 1), new Object[]{ "R R", " R ", "R R", Character.valueOf('R'), reinforcedSilk });
+        GameRegistry.addShapedRecipe(new ItemStack(bondRing, 1), new Object[]{ " G ", "GNG", " G ", Character.valueOf('G'), Items.gold_ingot, Character.valueOf('N'), arachnidNectar });
+        GameRegistry.addShapedRecipe(new ItemStack(summonMate, 1), new Object[]{ " N ", "BDB", " N ", Character.valueOf('N'), arachnidNectar, Character.valueOf('B'), bondRing, Character.valueOf('D'), Items.diamond });
+        GameRegistry.addShapedRecipe(new ItemStack(summonGuard, 1), new Object[]{ " I ", "IEI", " I ", Character.valueOf('I'), Items.iron_ingot, Character.valueOf('E'), eggSac });
+        GameRegistry.addShapedRecipe(new ItemStack(summonVenom, 1), new Object[]{ " O ", "OEO", " O ", Character.valueOf('O'), Items.spider_eye, Character.valueOf('E'), eggSac });
+        GameRegistry.addShapedRecipe(new ItemStack(summonWeaver, 1), new Object[]{ " R ", "RER", " R ", Character.valueOf('R'), reinforcedSilk, Character.valueOf('E'), eggSac });
+        GameRegistry.addShapedRecipe(new ItemStack(skyFeather, 2), new Object[]{ "FF", "FF", Character.valueOf('F'), Items.feather });
+        GameRegistry.addShapedRecipe(new ItemStack(birdLaser, 1), new Object[]{ " R ", "RDR", " B ", Character.valueOf('R'), Items.redstone, Character.valueOf('D'), Items.diamond, Character.valueOf('B'), Items.blaze_rod });
+        GameRegistry.addShapedRecipe(new ItemStack(birdTalons, 1), new Object[]{ "I I", "F F", " I ", Character.valueOf('I'), Items.iron_ingot, Character.valueOf('F'), skyFeather });
+        GameRegistry.addShapedRecipe(new ItemStack(sonicScreech, 1), new Object[]{ " F ", "FGF", " F ", Character.valueOf('F'), skyFeather, Character.valueOf('G'), Items.ghast_tear });
+        GameRegistry.addShapedRecipe(new ItemStack(eggBeeBaby, 1), new Object[]{ " S ", "SES", " S ", Character.valueOf('S'), Items.sugar, Character.valueOf('E'), Items.egg });
+        GameRegistry.addShapedRecipe(new ItemStack(eggDragonBaby, 1), new Object[]{ " B ", "BEB", " B ", Character.valueOf('B'), Items.blaze_powder, Character.valueOf('E'), Items.egg });
+        GameRegistry.addShapedRecipe(new ItemStack(eggBirdBaby, 1), new Object[]{ " F ", "FEF", " F ", Character.valueOf('F'), skyFeather, Character.valueOf('E'), Items.egg });
+        GameRegistry.addShapedRecipe(new ItemStack(babyWhistle, 1), new Object[]{ " G ", "GSG", " G ", Character.valueOf('G'), Items.gold_nugget, Character.valueOf('S'), Items.string });
+        GameRegistry.addShapedRecipe(new ItemStack(royalJelly, 1), new Object[]{ " S ", "SGS", " B ", Character.valueOf('S'), Items.sugar, Character.valueOf('G'), Items.gold_ingot, Character.valueOf('B'), Items.glass_bottle });
+        GameRegistry.addShapedRecipe(new ItemStack(beeStingerBlade, 1), new Object[]{ "  G", " J ", "S  ", Character.valueOf('G'), Items.gold_ingot, Character.valueOf('J'), royalJelly, Character.valueOf('S'), Items.stick });
+        GameRegistry.addShapedRecipe(new ItemStack(honeyShield, 1), new Object[]{ "J J", "JIJ", " J ", Character.valueOf('J'), royalJelly, Character.valueOf('I'), Items.iron_ingot });
+        GameRegistry.addShapedRecipe(new ItemStack(dragonScale, 2), new Object[]{ " E ", "EIE", " E ", Character.valueOf('E'), Items.emerald, Character.valueOf('I'), Items.iron_ingot });
+        GameRegistry.addShapedRecipe(new ItemStack(jadeClaw, 1), new Object[]{ "  D", " D ", "S  ", Character.valueOf('D'), dragonScale, Character.valueOf('S'), Items.stick });
+        GameRegistry.addShapedRecipe(new ItemStack(dragonOrb, 1), new Object[]{ " D ", "DPD", " D ", Character.valueOf('D'), dragonScale, Character.valueOf('P'), Items.ender_pearl });
+        GameRegistry.addShapedRecipe(new ItemStack(webBomb, 2), new Object[]{ " R ", "RGR", " R ", Character.valueOf('R'), reinforcedSilk, Character.valueOf('G'), Items.gunpowder });
+        GameRegistry.addShapedRecipe(new ItemStack(queenElixir, 1), new Object[]{ " J ", "MNM", " B ", Character.valueOf('J'), royalJelly, Character.valueOf('M'), Items.golden_apple, Character.valueOf('N'), arachnidNectar, Character.valueOf('B'), Items.glass_bottle });
+        GameRegistry.addShapedRecipe(new ItemStack(chitinCore, 1), new Object[]{ "ORO", "RDR", "ORO", Character.valueOf('O'), Blocks.obsidian, Character.valueOf('R'), reinforcedSilk, Character.valueOf('D'), Items.diamond });
 
-    private Item crearHuevoBebe(String nombre, final int tipo, final int cantidad, final String titulo) {
-        Item item = new Item() {
-            @Override
-            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-                if (!world.isRemote) {
-                    for (int i = 0; i != cantidad; i++) {
-                        EntitySpeciesBaby bebe = new EntitySpeciesBaby(world);
-                        bebe.setPosition(player.posX + 1.0D + (i * 0.6D), player.posY, player.posZ + 1.0D);
-                        bebe.setupBaby(tipo, player.getCommandSenderName());
-                        world.spawnEntityInWorld(bebe);
-                    }
-                    player.addChatMessage(new ChatComponentText(titulo));
-                    stack.stackSize--;
-                }
-                return stack;
-            }
-        }.setUnlocalizedName(nombre).setTextureName("egg").setCreativeTab(tabKumoko);
-        return item;
-    }
-
-    @EventHandler
-    public void init(FMLInitializationEvent event) {
-        MinecraftForge.EVENT_BUS.register(this);
         FMLCommonHandler.instance().bus().register(this);
         proxy.registerRenderers();
 
