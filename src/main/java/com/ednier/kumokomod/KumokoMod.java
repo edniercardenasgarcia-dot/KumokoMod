@@ -439,6 +439,8 @@ public class KumokoMod {
                         EntityLivingBase ent = (EntityLivingBase) lista.get(i);
                         if (ent != player && !(ent instanceof EntitySpeciesBaby)) {
                             ent.motionY = 0.8D;
+                                }
+
     private Item crearInvocador(String nombre, final int tipo, final String titulo) {
         Item item = new Item() {
             @Override
