@@ -198,6 +198,7 @@ public class KumokoMod {
 
         arachnidNectar = new ItemFood(8, 0.8F, false).setAlwaysEdible().setPotionEffect(Potion.regeneration.id, 10, 1, 1.0F).setUnlocalizedName("arachnidNectar").setTextureName("honey_bottle").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(arachnidNectar, "arachnidNectar");
+        nectarAracnido = arachnidNectar;
 
         venomStinger = new ItemSword(toolAracne) {
             @Override
@@ -205,7 +206,7 @@ public class KumokoMod {
                 target.addPotionEffect(new PotionEffect(Potion.poison.id, 140, 1));
                 return super.hitEntity(stack, target, attacker);
             }
-                    nectarAracnido = arachnidNectar;
+                    
 
         }.setUnlocalizedName("venomStinger").setTextureName("iron_sword").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(venomStinger, "venomStinger");
