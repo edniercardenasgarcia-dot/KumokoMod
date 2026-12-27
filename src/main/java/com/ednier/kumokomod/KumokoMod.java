@@ -592,9 +592,7 @@ public class KumokoMod {
             setForma(event.player, 1);
             event.player.addChatMessage(new ChatComponentText("\u00a75[KumokoMod]\u00a7f Usa el Selector de Metamorfosis o /kumoko para cambiar entre tus 4 transformaciones."));
         }
-    }
-
-    @SubscribeEvent
+        @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent event) {
         if (event.phase != Phase.END) return;
         EntityPlayer p = event.player;
@@ -609,3 +607,61 @@ public class KumokoMod {
                         p.sendPlayerAbilities();
                     }
                 }
+            } else if (p.capabilities.allowFlying || p.capabilities.isFlying) {
+                p.capabilities.allowFlying = false;
+                p.capabilities.isFlying = false;
+                if (!p.worldObj.isRemote) {
+                    p.sendPlayerAbilities();
+                }
+            }
+        }
+
+        if (forma == 0) return;
+
+        p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 1, true));
+        p.addPotionEffect(new PotionEffect(Potion.nightVision.id, 260, 0, true));
+
+        if (forma == 1) {
+            p.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
+            if (p.isPotionActive(Potion.poison)) p.removePotionEffect(Potion.poison.id);
+            if (p.isCollidedHorizontally) {
+                p.motionY = 0.22D;
+                p.fallDistance = 0.0F;
+            }
+        } else if (forma == 2) {
+            p.addPotionEffect(new PotionEffect(Potion.regeneration.id, 40, 0, true));
+            p.fallDistance = 0.0F;
+        } else if (forma == 3) {
+            p.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 60, 0, true));
+            p.addPotionEffect(new PotionEffect(Potion.damageBoost.id, 40, 1, true));
+            p.fallDistance = 0.0F;
+        } else if (forma == 4) {
+            p.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 2, true));
+            p.fallDistance = 0.0F;
+        }
+    }
+
+    @SubscribeEvent
+    public void onLivingAttack(LivingAttackEvent event) {
+        if (event.source.getEntity() instanceof EntityPlayer) {
+            EntityPlayer p = (EntityPlayer) event.source.getEntity();
+            int forma = getForma(p);
+            if ((forma == 1 || forma == 2) && event.entityLiving != null) {
+                event.entityLiving.addPotionEffect(new PotionEffect(Potion.poison.id, 100, 1));
+            } else if (forma == 3 && event.entityLiving != null) {
+                event.entityLiving.setFire(5);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onLivingDeath(LivingDeathEvent event) {
+        if (event.source.getEntity() instanceof EntityPlayer) {
+            EntityPlayer p = (EntityPlayer) event.source.getEntity();
+            if (esAracne(p)) {
+                p.heal(4.0F);
+                p.getFoodStats().addStats(4, 0.5F);
+            }
+        }
+    }
+}
