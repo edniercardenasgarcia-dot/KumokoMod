@@ -49,6 +49,28 @@ public class ClientProxy extends KumokoMod.CommonProxy {
                 GL11.glScalef(s, s, s);
             }
         });
+
+        RenderingRegistry.registerEntityRenderingHandler(EntitySpeciesBaby.class, new RenderLiving(new ModelBeeQueen(), 0.35F) {
+            @Override
+            protected ResourceLocation getEntityTexture(Entity entity) {
+                int tipo = ((EntitySpeciesBaby) entity).getBabyType();
+                if (tipo == 1) return DragonQueenTexture.get();
+                if (tipo == 2) return BirdQueenTexture.get();
+                return BeeQueenTexture.get();
+            }
+            @Override
+            protected void preRenderCallback(net.minecraft.entity.EntityLivingBase e, float f) {
+                int tipo = ((EntitySpeciesBaby) e).getBabyType();
+                if (tipo == 1) {
+                    this.mainModel = dragonModel;
+                } else if (tipo == 2) {
+                    this.mainModel = birdModel;
+                } else {
+                    this.mainModel = beeModel;
+                }
+                GL11.glScalef(0.42F, 0.42F, 0.42F);
+            }
+        });
     }
 
     @SubscribeEvent
