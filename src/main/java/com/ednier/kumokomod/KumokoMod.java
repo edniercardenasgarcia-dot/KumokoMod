@@ -54,8 +54,17 @@ public class KumokoMod {
     @Instance(MODID)
     public static KumokoMod instance;
 
-    @SidedProxy(clientSide = "com.ednier.kumokomod.ClientProxy", serverSide = "com.ednier.kumokomod.CommonProxy")
+        public static class CommonProxy {
+        public void registerRenderers() {
+        }
+    }
+
+    @SidedProxy(clientSide = "com.ednier.kumokomod.ClientProxy", serverSide = "com.ednier.kumokomod.KumokoMod$CommonProxy")
     public static CommonProxy proxy;
+
+    public static Item nectarAracnido;
+
+    
 
     public static final CreativeTabs tabKumoko = new CreativeTabs("tabKumoko") {
         @Override
@@ -196,6 +205,8 @@ public class KumokoMod {
                 target.addPotionEffect(new PotionEffect(Potion.poison.id, 140, 1));
                 return super.hitEntity(stack, target, attacker);
             }
+                    nectarAracnido = arachnidNectar;
+
         }.setUnlocalizedName("venomStinger").setTextureName("iron_sword").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(venomStinger, "venomStinger");
 
