@@ -548,7 +548,8 @@ public class KumokoMod {
         GameRegistry.addRecipe(new ItemStack(queenElixir, 1), " J ", "MNM", " B ", 'J', royalJelly, 'M', Items.golden_apple, 'N', arachnidNectar, 'B', Items.glass_bottle);
         GameRegistry.addRecipe(new ItemStack(chitinCore, 1), "ORO", "RDR", "ORO", 'O', Blocks.obsidian, 'R', reinforcedSilk, 'D', Items.diamond);
     
-          }
+          
+
           
 
     @EventHandler
