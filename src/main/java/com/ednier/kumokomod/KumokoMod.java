@@ -485,7 +485,8 @@ public class KumokoMod {
                 }
                 return stack;
             }
-        }.setUnlocalizedName("webBomb").setTextureName("slime_ball").setCreativeTab(tabKumoko);
+                GameRegistry.addShapelessRecipe(new ItemStack(dragonScale, 2), new Object[]{ Items.iron_ingot, Items.coal });
+
         GameRegistry.registerItem(webBomb, "webBomb");
 
         queenElixir = new ItemFood(14, 1.2F, false).setAlwaysEdible().setPotionEffect(Potion.regeneration.id, 20, 2, 1.0F).setUnlocalizedName("queenElixir").setTextureName("potion_bottle_drinkable").setCreativeTab(tabKumoko);
