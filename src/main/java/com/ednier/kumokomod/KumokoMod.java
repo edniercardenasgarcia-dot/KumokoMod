@@ -470,7 +470,7 @@ public class KumokoMod {
         GameRegistry.registerItem(chitinCore, "chitinCore");
     }
 
-    private Item crearInvocador(String nombre, final int tipo, final String titulo) {
+   } private Item crearInvocador(String nombre, final int tipo, final String titulo) {
     private Item crearInvocador(String nombre, final int tipo, final String titulo) {
         Item item = new Item() {
             @Override
