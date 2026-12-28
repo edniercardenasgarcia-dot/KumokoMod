@@ -471,13 +471,51 @@ public class KumokoMod {
     }
 
     private Item crearInvocador(String nombre, final int tipo, final String titulo) {
-
+    private Item crearInvocador(String nombre, final int tipo, final String titulo) {
         Item item = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
                 if (!world.isRemote) {
                     EntitySpiderMinion minion = new EntitySpiderMinion(world);
-                            GameRegistry.addShapedRecipe(new ItemStack(morphSelector, 1), new Object[]{ " I ", "IOI", " I ", Character.valueOf('I'), Items.iron_ingot, Character.valueOf('O'), Items.spider_eye });
+                    minion.setPosition(player.posX + 1.2D, player.posY, player.posZ + 1.2D);
+                    minion.setupType(tipo, player.getCommandSenderName());
+                    world.spawnEntityInWorld(minion);
+                    player.addChatMessage(new ChatComponentText(titulo));
+                    stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName(nombre).setTextureName("spawn_egg").setCreativeTab(tabKumoko);
+        return item;
+    }
+
+    private Item crearHuevoBebe(String nombre, final int tipo, final int cantidad, final String titulo) {
+        Item item = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    for (int i = 0; i != cantidad; i++) {
+                        EntitySpeciesBaby bebe = new EntitySpeciesBaby(world);
+                        bebe.setPosition(player.posX + 1.0D + (i * 0.6D), player.posY, player.posZ + 1.0D);
+                        bebe.setupBaby(tipo, player.getCommandSenderName());
+                        world.spawnEntityInWorld(bebe);
+                    }
+                    player.addChatMessage(new ChatComponentText(titulo));
+                    stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName(nombre).setTextureName("egg").setCreativeTab(tabKumoko);
+        return item;
+    }
+
+    @EventHandler
+    public void init(FMLInitializationEvent event) {
+        MinecraftForge.EVENT_BUS.register(this);
+        FMLCommonHandler.instance().bus().register(this);
+        proxy.registerRenderers();
+
+        GameRegistry.addShapedRecipe(new ItemStack(morphSelector, 1), new Object[]{ " I ", "IOI", " I ", Character.valueOf('I'), Items.iron_ingot, Character.valueOf('O'), Items.spider_eye });
         GameRegistry.addShapedRecipe(new ItemStack(reinforcedSilk, 2), new Object[]{ "SS", "SS", Character.valueOf('S'), Items.string });
         GameRegistry.addShapedRecipe(new ItemStack(arachnidNectar, 1), new Object[]{ " S ", "SFS", " B ", Character.valueOf('S'), Items.sugar, Character.valueOf('F'), Items.fermented_spider_eye, Character.valueOf('B'), Items.glass_bottle });
         GameRegistry.addShapedRecipe(new ItemStack(webLauncher, 1), new Object[]{ " R ", "RIR", " S ", Character.valueOf('R'), reinforcedSilk, Character.valueOf('I'), Items.iron_ingot, Character.valueOf('S'), Items.string });
@@ -510,45 +548,8 @@ public class KumokoMod {
         GameRegistry.addShapedRecipe(new ItemStack(webBomb, 2), new Object[]{ " R ", "RGR", " R ", Character.valueOf('R'), reinforcedSilk, Character.valueOf('G'), Items.gunpowder });
         GameRegistry.addShapedRecipe(new ItemStack(queenElixir, 1), new Object[]{ " J ", "MNM", " B ", Character.valueOf('J'), royalJelly, Character.valueOf('M'), Items.golden_apple, Character.valueOf('N'), arachnidNectar, Character.valueOf('B'), Items.glass_bottle });
         GameRegistry.addShapedRecipe(new ItemStack(chitinCore, 1), new Object[]{ "ORO", "RDR", "ORO", Character.valueOf('O'), Blocks.obsidian, Character.valueOf('R'), reinforcedSilk, Character.valueOf('D'), Items.diamond });
+    }
 
-        FMLCommonHandler.instance().bus().register(this);
-        proxy.registerRenderers();
-
-        GameRegistry.addRecipe(new ItemStack(morphSelector, 1), " I ", "IOI", " I ", 'I', Items.iron_ingot, 'O', Items.spider_eye);
-        GameRegistry.addRecipe(new ItemStack(reinforcedSilk, 2), "SS", "SS", 'S', Items.string);
-        GameRegistry.addRecipe(new ItemStack(arachnidNectar, 1), " S ", "SFS", " B ", 'S', Items.sugar, 'F', Items.fermented_spider_eye, 'B', Items.glass_bottle);
-        GameRegistry.addRecipe(new ItemStack(webLauncher, 1), " R ", "RIR", " S ", 'R', reinforcedSilk, 'I', Items.iron_ingot, 'S', Items.string);
-        GameRegistry.addRecipe(new ItemStack(spatialEye, 1), " R ", "RER", " R ", 'R', reinforcedSilk, 'E', Items.ender_eye);
-        GameRegistry.addRecipe(new ItemStack(dragonBreath, 1), " R ", "RFR", " B ", 'R', Items.redstone, 'F', Items.fire_charge, 'B', Items.blaze_rod);
-        GameRegistry.addRecipe(new ItemStack(evolutionOrb, 1), " N ", "NDN", " N ", 'N', arachnidNectar, 'D', Items.diamond);
-        GameRegistry.addRecipe(new ItemStack(venomStinger, 1), "  F", " N ", "S  ", 'F', Items.fermented_spider_eye, 'N', arachnidNectar, 'S', Items.stick);
-        GameRegistry.addRecipe(new ItemStack(chitinCrown, 1), "RRR", "RGR", 'R', reinforcedSilk, 'G', Items.gold_ingot);
-        GameRegistry.addRecipe(new ItemStack(eggSac, 1), " R ", "RER", " R ", 'R', reinforcedSilk, 'E', Items.egg);
-        GameRegistry.addRecipe(new ItemStack(puppetThreads, 1), "R R", " R ", "R R", 'R', reinforcedSilk);
-        GameRegistry.addRecipe(new ItemStack(bondRing, 1), " G ", "GNG", " G ", 'G', Items.gold_ingot, 'N', arachnidNectar);
-        GameRegistry.addRecipe(new ItemStack(summonMate, 1), " N ", "BDB", " N ", 'N', arachnidNectar, 'B', bondRing, 'D', Items.diamond);
-        GameRegistry.addRecipe(new ItemStack(summonGuard, 1), " I ", "IEI", " I ", 'I', Items.iron_ingot, 'E', eggSac);
-        GameRegistry.addRecipe(new ItemStack(summonVenom, 1), " O ", "OEO", " O ", 'O', Items.spider_eye, 'E', eggSac);
-        GameRegistry.addRecipe(new ItemStack(summonWeaver, 1), " R ", "RER", " R ", 'R', reinforcedSilk, 'E', eggSac);
-        GameRegistry.addRecipe(new ItemStack(skyFeather, 2), "FF", "FF", 'F', Items.feather);
-        GameRegistry.addRecipe(new ItemStack(birdLaser, 1), " R ", "RDR", " B ", 'R', Items.redstone, 'D', Items.diamond, 'B', Items.blaze_rod);
-        GameRegistry.addRecipe(new ItemStack(birdTalons, 1), "I I", "F F", " I ", 'I', Items.iron_ingot, 'F', skyFeather);
-        GameRegistry.addRecipe(new ItemStack(sonicScreech, 1), " F ", "FGF", " F ", 'F', skyFeather, 'G', Items.ghast_tear);
-        GameRegistry.addRecipe(new ItemStack(eggBeeBaby, 1), " S ", "SES", " S ", 'S', Items.sugar, 'E', Items.egg);
-        GameRegistry.addRecipe(new ItemStack(eggDragonBaby, 1), " B ", "BEB", " B ", 'B', Items.blaze_powder, 'E', Items.egg);
-        GameRegistry.addRecipe(new ItemStack(eggBirdBaby, 1), " F ", "FEF", " F ", 'F', skyFeather, 'E', Items.egg);
-        GameRegistry.addRecipe(new ItemStack(babyWhistle, 1), " G ", "GSG", " G ", 'G', Items.gold_nugget, 'S', Items.string);
-        GameRegistry.addRecipe(new ItemStack(royalJelly, 1), " S ", "SGS", " B ", 'S', Items.sugar, 'G', Items.gold_ingot, 'B', Items.glass_bottle);
-        GameRegistry.addRecipe(new ItemStack(beeStingerBlade, 1), "  G", " J ", "S  ", 'G', Items.gold_ingot, 'J', royalJelly, 'S', Items.stick);
-        GameRegistry.addRecipe(new ItemStack(honeyShield, 1), "J J", "JIJ", " J ", 'J', royalJelly, 'I', Items.iron_ingot);
-        GameRegistry.addRecipe(new ItemStack(dragonScale, 2), " E ", "EIE", " E ", 'E', Items.emerald, 'I', Items.iron_ingot);
-        GameRegistry.addRecipe(new ItemStack(jadeClaw, 1), "  D", " D ", "S  ", 'D', dragonScale, 'S', Items.stick);
-        GameRegistry.addRecipe(new ItemStack(dragonOrb, 1), " D ", "DPD", " D ", 'D', dragonScale, 'P', Items.ender_pearl);
-        GameRegistry.addRecipe(new ItemStack(webBomb, 2), " R ", "RGR", " R ", 'R', reinforcedSilk, 'G', Items.gunpowder);
-        GameRegistry.addRecipe(new ItemStack(queenElixir, 1), " J ", "MNM", " B ", 'J', royalJelly, 'M', Items.golden_apple, 'N', arachnidNectar, 'B', Items.glass_bottle);
-        GameRegistry.addRecipe(new ItemStack(chitinCore, 1), "ORO", "RDR", "ORO", 'O', Blocks.obsidian, 'R', reinforcedSilk, 'D', Items.diamond);
-    
-          
 
           
 
