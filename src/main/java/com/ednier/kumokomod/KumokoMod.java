@@ -485,8 +485,7 @@ public class KumokoMod {
                 }
                 return stack;
             }
-                GameRegistry.addShapelessRecipe(new ItemStack(dragonScale, 2), new Object[]{ Items.iron_ingot, Items.coal });
-
+        }.setUnlocalizedName("webBomb").setTextureName("slime_ball").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(webBomb, "webBomb");
 
         queenElixir = new ItemFood(14, 1.2F, false).setAlwaysEdible().setPotionEffect(Potion.regeneration.id, 20, 2, 1.0F).setUnlocalizedName("queenElixir").setTextureName("potion_bottle_drinkable").setCreativeTab(tabKumoko);
@@ -567,7 +566,7 @@ public class KumokoMod {
         GameRegistry.addShapelessRecipe(new ItemStack(royalJelly, 1), new Object[]{ Items.sugar, Items.gold_ingot, Items.glass_bottle });
         GameRegistry.addShapelessRecipe(new ItemStack(beeStingerBlade, 1), new Object[]{ Items.gold_ingot, royalJelly, Items.stick });
         GameRegistry.addShapelessRecipe(new ItemStack(honeyShield, 1), new Object[]{ royalJelly, Items.iron_ingot });
-        GameRegistry.addShapelessRecipe(new ItemStack(dragonScale, 2), new Object[]{ Items.emerald, Items.iron_ingot });
+        GameRegistry.addShapelessRecipe(new ItemStack(dragonScale, 2), new Object[]{ Items.iron_ingot, Items.coal });
         GameRegistry.addShapelessRecipe(new ItemStack(jadeClaw, 1), new Object[]{ dragonScale, Items.stick });
         GameRegistry.addShapelessRecipe(new ItemStack(dragonOrb, 1), new Object[]{ dragonScale, Items.ender_pearl });
         GameRegistry.addShapelessRecipe(new ItemStack(webBomb, 2), new Object[]{ reinforcedSilk, Items.gunpowder });
@@ -687,6 +686,14 @@ public class KumokoMod {
             player.addPotionEffect(new PotionEffect(Potion.nightVision.id, 300, 0, true));
             player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 1, true));
             player.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
+
+            if (forma == 2) {
+                player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 60, 0, true));
+            }
+            if (forma == 3) {
+                player.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 60, 0, true));
+                player.extinguish();
+            }
         }
 
         if (player.isCollidedHorizontally) {
@@ -697,7 +704,14 @@ public class KumokoMod {
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
         if (event.entityLiving instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.entityLiving;
             if (event.source == DamageSource.fall) {
+                event.setCanceled(true);
+            }
+            if (getForma(player) == 3 && event.source.isFireDamage()) {
+                event.setCanceled(true);
+            }
+            if (player.riddenByEntity != null && event.source.getEntity() == player.riddenByEntity) {
                 event.setCanceled(true);
             }
         }
@@ -710,6 +724,9 @@ public class KumokoMod {
             if (!player.worldObj.isRemote) {
                 player.heal(4.0F);
                 player.getFoodStats().addStats(4, 0.5F);
+                if (getForma(player) == 3) {
+                    event.entityLiving.dropItem(dragonScale, 1);
+                }
             }
         }
     }
