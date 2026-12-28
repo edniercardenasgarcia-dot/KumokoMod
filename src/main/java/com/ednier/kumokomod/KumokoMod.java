@@ -290,16 +290,51 @@ public class KumokoMod {
                         return stack;
                     }
                     Vec3 inicio = Vec3.createVectorHelper(player.posX, player.posY + 0.6D, player.posZ);
-                    Vec3 mira = player.getLookVec();
-                    Vec3 fin = inicio.addVector(mira.xCoord * 24.0D, mira.yCoord * 24.0D, mira.zCoord * 24.0D);
-                    AxisAlignedBB area = player.boundingBox.addCoord(mira.xCoord * 24.0D, mira.yCoord * 24.0D, mira.zCoord * 24.0D).expand(1.5D, 1.5D, 1.5D);
-                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, area);
-                    for (int i = 0; i != lista.size(); i++) {
-                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
-                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion)) {
-                            if (ent.boundingBox.calculateIntercept(inicio, fin) != null) {
-                                ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 12.0F);
-                                ent.setFire(5);
+                    birdLaser = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (getForma(player) != 4) {
+                    if (!world.isRemote) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Ave del Paraiso."));
+                    }
+                    return stack;
+                }
+                Vec3 mira = player.getLookVec();
+                double startX = player.posX;
+                double startY = player.posY + 0.65D;
+                double startZ = player.posZ;
+                if (world.isRemote) {
+                    for (int step = 1; step != 65; step++) {
+                        double dist = step * 0.5D;
+                        double px = startX + mira.xCoord * dist;
+                        double py = startY + mira.yCoord * dist;
+                        double pz = startZ + mira.zCoord * dist;
+                        world.spawnParticle("flame", px, py, pz, 0.0D, 0.0D, 0.0D);
+                        if (step % 4 == 0) {
+                            world.spawnParticle("largesmoke", px, py, pz, 0.0D, 0.0D, 0.0D);
+                        }
+                    }
+                } else {
+                    world.playSoundAtEntity(player, "mob.ghast.fireball", 1.0F, 1.4F);
+                    for (int step = 1; step != 65; step++) {
+                        double dist = step * 0.5D;
+                        double px = startX + mira.xCoord * dist;
+                        double py = startY + mira.yCoord * dist;
+                        double pz = startZ + mira.zCoord * dist;
+                        int bx = MathHelper.floor_double(px);
+                        int by = MathHelper.floor_double(py);
+                        int bz = MathHelper.floor_double(pz);
+                        if (!world.isAirBlock(bx, by, bz) && world.getBlock(bx, by, bz).getMaterial().blocksMovement()) {
+                            break;
+                        }
+                        AxisAlignedBB hitBox = AxisAlignedBB.getBoundingBox(px - 1.2D, py - 1.2D, pz - 1.2D, px + 1.2D, py + 1.2D, pz + 1.2D);
+                        List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, hitBox);
+                        for (int i = 0; i != lista.size(); i++) {
+                            EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                            if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion)) {
+                                ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 14.0F);
+                                ent.setFire(6);
                             }
                         }
                     }
@@ -313,6 +348,7 @@ public class KumokoMod {
         birdTalons = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
                 if (!world.isRemote) {
                     if (getForma(player) != 4) {
                         player.addChatMessage(new ChatComponentText("Solo usable en forma Ave del Paraiso."));
@@ -321,15 +357,17 @@ public class KumokoMod {
                     if (player.riddenByEntity != null) {
                         Entity presa = player.riddenByEntity;
                         presa.mountEntity(null);
-                        presa.motionY = -1.2D;
+                        presa.motionY = -1.3D;
+                        world.playSoundAtEntity(player, "mob.enderdragon.wings", 1.0F, 1.3F);
                         player.addChatMessage(new ChatComponentText("Presa soltada desde las alturas."));
                     } else {
-                        AxisAlignedBB box = player.boundingBox.expand(3.0D, 3.0D, 3.0D);
+                        AxisAlignedBB box = player.boundingBox.expand(4.0D, 4.0D, 4.0D);
                         List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
                         for (int i = 0; i != lista.size(); i++) {
                             EntityLivingBase ent = (EntityLivingBase) lista.get(i);
                             if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion)) {
                                 ent.mountEntity(player);
+                                world.playSoundAtEntity(player, "mob.bat.takeoff", 1.0F, 0.8F);
                                 player.addChatMessage(new ChatComponentText("Presa atrapada en tus garras."));
                                 break;
                             }
@@ -341,17 +379,6 @@ public class KumokoMod {
             }
         }.setUnlocalizedName("birdTalons").setTextureName("shears").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
         GameRegistry.registerItem(birdTalons, "birdTalons");
-
-        sonicScreech = new Item() {
-            @Override
-            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-                if (!world.isRemote) {
-                    AxisAlignedBB box = player.boundingBox.expand(12.0D, 8.0D, 12.0D);
-                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
-                    for (int i = 0; i != lista.size(); i++) {
-                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
-                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion)) {
-                            ent.motionY = 0.9D;
                         }
                     }
                     stack.damageItem(1, player);
