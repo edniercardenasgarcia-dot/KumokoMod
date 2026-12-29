@@ -389,7 +389,157 @@ public class KumokoMod {
         }.setUnlocalizedName("jadeClaw").setTextureName("diamond_sword").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(jadeClaw, "jadeClaw");
 
-                dragonOrb = new Item() {
+                        homeBedFeather = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    NBTTagCompound data = player.getEntityData();
+                    if (data.hasKey("KumokoBedX")) {
+                        double bx = data.getDouble("KumokoBedX");
+                        double by = data.getDouble("KumokoBedY");
+                        double bz = data.getDouble("KumokoBedZ");
+                        player.setPositionAndUpdate(bx, by, bz);
+                        player.fallDistance = 0.0F;
+                        player.addChatMessage(new ChatComponentText("Has vuelto a la cama de tu casa."));
+                    } else {
+                        player.addChatMessage(new ChatComponentText("Duerme o toca una cama primero para guardar tu hogar."));
+                    }
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("homeBedFeather").setTextureName("feather").setCreativeTab(tabKumoko).setMaxStackSize(1);
+        GameRegistry.registerItem(homeBedFeather, "homeBedFeather");
+    }
+
+    private Item crearInvocador(String nombre, final int tipo, final String titulo) {
+        Item item = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    EntitySpiderMinion minion = new EntitySpiderMinion(world);
+                    minion.setPosition(player.posX + 1.2D, player.posY, player.posZ + 1.2D);
+                    minion.setupType(tipo, player.getCommandSenderName());
+                    world.spawnEntityInWorld(minion);
+                    player.addChatMessage(new ChatComponentText(titulo));
+                    stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName(nombre).setTextureName("spawn_egg").setCreativeTab(tabKumoko);
+        return item;
+    }
+
+    private Item crearHuevoBebe(String nombre, final int tipo, final int cantidad, final String titulo) {
+        Item item = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    for (int i = 0; i != cantidad; i++) {
+                        EntitySpeciesBaby bebe = new EntitySpeciesBaby(world);
+                        bebe.setPosition(player.posX + 1.0D + (i * 0.6D), player.posY, player.posZ + 1.0D);
+                        bebe.setupBaby(tipo, player.getCommandSenderName());
+                        world.spawnEntityInWorld(bebe);
+                    }
+                    player.addChatMessage(new ChatComponentText(titulo));
+                    stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName(nombre).setTextureName("egg").setCreativeTab(tabKumoko);
+        return item;
+    }
+
+    @EventHandler
+    public void init(FMLInitializationEvent event) {
+        MinecraftForge.EVENT_BUS.register(this);
+        FMLCommonHandler.instance().bus().register(this);
+        proxy.registerRenderers();
+
+        GameRegistry.addShapelessRecipe(new ItemStack(morphSelector, 1), Items.spider_eye, Items.iron_ingot);
+        GameRegistry.addShapelessRecipe(new ItemStack(birdLaser, 1), Items.spider_eye, Items.redstone, Items.coal);
+        GameRegistry.addShapelessRecipe(new ItemStack(birdTalons, 1), Items.iron_ingot, Items.iron_ingot, Items.feather);
+        GameRegistry.addShapelessRecipe(new ItemStack(reinforcedSilk, 2), Items.string, Items.string);
+        GameRegistry.addShapelessRecipe(new ItemStack(arachnidNectar, 1), Items.sugar, Items.fermented_spider_eye, Items.glass_bottle);
+        GameRegistry.addShapelessRecipe(new ItemStack(webLauncher, 1), reinforcedSilk, Items.iron_ingot, Items.string);
+        GameRegistry.addShapelessRecipe(new ItemStack(spatialEye, 1), reinforcedSilk, Items.ender_eye);
+        GameRegistry.addShapelessRecipe(new ItemStack(dragonBreath, 1), Items.redstone, Items.fire_charge, Items.blaze_rod);
+        GameRegistry.addShapelessRecipe(new ItemStack(evolutionOrb, 1), arachnidNectar, Items.diamond);
+        GameRegistry.addShapelessRecipe(new ItemStack(venomStinger, 1), Items.fermented_spider_eye, arachnidNectar, Items.stick);
+        GameRegistry.addShapelessRecipe(new ItemStack(chitinCrown, 1), reinforcedSilk, Items.gold_ingot);
+        GameRegistry.addShapelessRecipe(new ItemStack(eggSac, 1), reinforcedSilk, Items.egg);
+        GameRegistry.addShapelessRecipe(new ItemStack(puppetThreads, 1), reinforcedSilk, reinforcedSilk, Items.stick);
+        GameRegistry.addShapelessRecipe(new ItemStack(bondRing, 1), Items.gold_ingot, arachnidNectar);
+        GameRegistry.addShapelessRecipe(new ItemStack(summonMate, 1), arachnidNectar, bondRing, Items.diamond);
+        GameRegistry.addShapelessRecipe(new ItemStack(summonGuard, 1), Items.iron_ingot, eggSac);
+        GameRegistry.addShapelessRecipe(new ItemStack(summonVenom, 1), Items.spider_eye, eggSac);
+        GameRegistry.addShapelessRecipe(new ItemStack(summonWeaver, 1), reinforcedSilk, eggSac);
+        GameRegistry.addShapelessRecipe(new ItemStack(skyFeather, 2), Items.feather, Items.feather);
+        GameRegistry.addShapelessRecipe(new ItemStack(sonicScreech, 1), skyFeather, Items.ghast_tear);
+        GameRegistry.addShapelessRecipe(new ItemStack(eggBeeBaby, 1), Items.sugar, Items.egg);
+        GameRegistry.addShapelessRecipe(new ItemStack(eggDragonBaby, 1), Items.blaze_powder, Items.egg);
+        GameRegistry.addShapelessRecipe(new ItemStack(eggBirdBaby, 1), skyFeather, Items.egg);
+        GameRegistry.addShapelessRecipe(new ItemStack(babyWhistle, 1), Items.gold_nugget, Items.string);
+        GameRegistry.addShapelessRecipe(new ItemStack(royalJelly, 1), Items.sugar, Items.gold_ingot, Items.glass_bottle);
+        GameRegistry.addShapelessRecipe(new ItemStack(beeStingerBlade, 1), Items.gold_ingot, royalJelly, Items.stick);
+        GameRegistry.addShapelessRecipe(new ItemStack(honeyShield, 1), royalJelly, Items.iron_ingot);
+        GameRegistry.addShapelessRecipe(new ItemStack(dragonScale, 2), Items.iron_ingot, Items.coal);
+        GameRegistry.addShapelessRecipe(new ItemStack(jadeClaw, 1), dragonScale, Items.stick);
+        GameRegistry.addShapelessRecipe(new ItemStack(dragonOrb, 1), dragonScale, Items.ender_pearl);
+        GameRegistry.addShapelessRecipe(new ItemStack(webBomb, 2), reinforcedSilk, Items.gunpowder);
+        GameRegistry.addShapelessRecipe(new ItemStack(queenElixir, 1), royalJelly, Items.golden_apple, arachnidNectar, Items.glass_bottle);
+        GameRegistry.addShapelessRecipe(new ItemStack(chitinCore, 1), Blocks.obsidian, reinforcedSilk, Items.diamond);
+        GameRegistry.addShapelessRecipe(new ItemStack(acidRainCloud, 1), Items.spider_eye, Items.water_bucket, Items.gunpowder);
+        GameRegistry.addShapelessRecipe(new ItemStack(cloudDevour, 1), Items.fermented_spider_eye, Items.rotten_flesh, Items.iron_ingot);
+        GameRegistry.addShapelessRecipe(new ItemStack(stormTornado, 1), Items.feather, Items.string, Items.redstone);
+        GameRegistry.addShapelessRecipe(new ItemStack(divineLightning, 1), Items.blaze_rod, Items.redstone, Items.gold_ingot);
+        GameRegistry.addShapelessRecipe(new ItemStack(thornHail, 1), Items.arrow, Items.spider_eye, Items.stick);
+        GameRegistry.addShapelessRecipe(new ItemStack(cloudDragonRoar, 1), Items.fire_charge, Items.coal, Items.gold_ingot);
+        GameRegistry.addShapelessRecipe(new ItemStack(vinePrison, 1), Blocks.vine, Items.string, Items.spider_eye);
+        GameRegistry.addShapelessRecipe(new ItemStack(darkCloudMeteor, 1), Items.fire_charge, Blocks.obsidian, Items.gunpowder);
+        GameRegistry.addShapelessRecipe(new ItemStack(soulDrainMist, 1), Items.redstone, Items.fermented_spider_eye, Items.glass_bottle);
+        GameRegistry.addShapelessRecipe(new ItemStack(dragonWingGale, 1), Items.feather, Items.gold_nugget, Items.sugar);
+        GameRegistry.addShapelessRecipe(new ItemStack(tempestEclipse, 1), Items.diamond, Items.blaze_powder, Items.redstone);
+        GameRegistry.addShapelessRecipe(new ItemStack(netherSightEye, 1), Items.spider_eye, Items.golden_carrot, Items.glowstone_dust);
+        GameRegistry.addShapelessRecipe(new ItemStack(portalReturnStone, 1), Blocks.obsidian, Items.ender_pearl, Items.redstone);
+        GameRegistry.addShapelessRecipe(new ItemStack(homeBedFeather, 1), Items.feather, Blocks.wool, Items.redstone);
+    }
+
+    @EventHandler
+    public void serverLoad(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandBase() {
+            @Override
+            public String getCommandName() {
+                return "kumoko";
+            }
+
+            @Override
+            public String getCommandUsage(ICommandSender sender) {
+                return "/kumoko [1|2|3|4|5]";
+            }
+
+            @Override
+            public void processCommand(ICommandSender sender, String[] args) {
+                if (sender instanceof EntityPlayer && args.length != 0) {
+                    EntityPlayer player = (EntityPlayer) sender;
+                    int f = parseIntBounded(sender, args[0], 1, 5);
+                    setForma(player, f);
+                    player.addChatMessage(new ChatComponentText("Transformado en: " + getNombreForma(f)));
+                }
+            }
+        });
+    }
+
+    public static String getNombreForma(int forma) {
+        if (forma == 1) return "Spider Queen";
+        if (forma == 2) return "Reina Abeja";
+        if (forma == 3) return "Dragona Oriental";
+        if (forma == 4) return "Ave del Paraiso";
+        if (forma == 5) return "Diosa de la Tempestad Carmesi";
+        return "Spider Queen";
+    }
+
+    public static boolean tieneOjoNether(EntityPlayer player) {
+
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
                 if (!world.isRemote) {
@@ -578,17 +728,219 @@ public class KumokoMod {
                             int y = MathHelper.floor_double(ent.posY);
                             int z = MathHelper.floor_double(ent.posZ);
                             if (world.isAirBlock(x, y, z)) {
-                                world.setBlock(x, y, z, Blocks.web);
-                            }
+                                    @EventHandler
+    public void serverLoad(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandBase() {
+            @Override
+            public String getCommandName() {
+                return "kumoko";
+            }
+
+            @Override
+            public String getCommandUsage(ICommandSender sender) {
+                return "/kumoko [1|2|3|4|5]";
+            }
+
+            @Override
+            public void processCommand(ICommandSender sender, String[] args) {
+                if (sender instanceof EntityPlayer && args.length != 0) {
+                    EntityPlayer player = (EntityPlayer) sender;
+                    int f = parseIntBounded(sender, args[0], 1, 5);
+                    setForma(player, f);
+                    player.addChatMessage(new ChatComponentText("Transformado en: " + getNombreForma(f)));
+                }
+            }
+        });
+    }
+
+    public static String getNombreForma(int forma) {
+        if (forma == 1) return "Spider Queen";
+        if (forma == 2) return "Reina Abeja";
+        if (forma == 3) return "Dragona Oriental";
+        if (forma == 4) return "Ave del Paraiso";
+        if (forma == 5) return "Diosa de la Tempestad Carmesi";
+        return "Spider Queen";
+    }
+
+    public static boolean tieneOjoNether(EntityPlayer player) {
+        if (player == null || netherSightEye == null) return false;
+        return player.inventory.hasItem(netherSightEye);
+    }
+
+    public static void inicializarDataWatcher(EntityPlayer player) {
+        if (player == null) return;
+        try {
+            player.getDataWatcher().addObject(29, Integer.valueOf(1));
+        } catch (IllegalArgumentException e) {
+        }
+    }
+
+    public static int getForma(EntityPlayer player) {
+        if (player == null) return 1;
+        inicializarDataWatcher(player);
+        if (player.worldObj != null && !player.worldObj.isRemote) {
+            NBTTagCompound data = player.getEntityData();
+            if (!data.hasKey("KumokoForma")) {
+                data.setInteger("KumokoForma", 1);
+            }
+            int guardada = data.getInteger("KumokoForma");
+            if (guardada == 0) guardada = 1;
+            try {
+                if (player.getDataWatcher().getWatchableObjectInt(29) != guardada) {
+                    player.getDataWatcher().updateObject(29, Integer.valueOf(guardada));
+                }
+            } catch (Exception e) {
+            }
+            return guardada;
+        }
+        try {
+            int f = player.getDataWatcher().getWatchableObjectInt(29);
+            return f == 0 ? 1 : f;
+        } catch (Exception e) {
+            return 1;
+        }
+    }
+
+    public static void setForma(EntityPlayer player, int valor) {
+        if (player == null) return;
+        inicializarDataWatcher(player);
+        if (player.worldObj != null && !player.worldObj.isRemote) {
+            player.getEntityData().setInteger("KumokoForma", valor);
+        }
+        try {
+            player.getDataWatcher().updateObject(29, Integer.valueOf(valor));
+        } catch (Exception e) {
+        }
+    }
+
+    public static boolean esAracne(EntityPlayer player) {
+        return getForma(player) != 0;
+    }
+
+    @SubscribeEvent
+    public void onPlayerSleep(PlayerSleepInBedEvent event) {
+        if (event.entityPlayer != null && !event.entityPlayer.worldObj.isRemote) {
+            NBTTagCompound data = event.entityPlayer.getEntityData();
+            data.setDouble("KumokoBedX", event.x + 0.5D);
+            data.setDouble("KumokoBedY", event.y + 1.0D);
+            data.setDouble("KumokoBedZ", event.z + 0.5D);
+            event.entityPlayer.addChatMessage(new ChatComponentText("Ubicacion de cama guardada para la Pluma del Hogar."));
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerTick(PlayerTickEvent event) {
+        EntityPlayer player = event.player;
+        if (player == null) return;
+
+        int forma = getForma(player);
+        player.fallDistance = 0.0F;
+
+        if (!player.capabilities.isCreativeMode) {
+            if (forma == 2 || forma == 3 || forma == 4 || forma == 5) {
+                if (!player.capabilities.allowFlying) {
+                    player.capabilities.allowFlying = true;
+                    player.sendPlayerAbilities();
+                }
+            } else {
+                if (player.capabilities.allowFlying) {
+                    player.capabilities.allowFlying = false;
+                    player.capabilities.isFlying = false;
+                    player.sendPlayerAbilities();
+                }
+            }
+        }
+
+        if (!player.worldObj.isRemote) {
+            NBTTagCompound data = player.getEntityData();
+            int px = MathHelper.floor_double(player.posX);
+            int py = MathHelper.floor_double(player.posY);
+            int pz = MathHelper.floor_double(player.posZ);
+            if (player.worldObj.getBlock(px, py, pz) == Blocks.portal || player.worldObj.getBlock(px, py + 1, pz) == Blocks.portal) {
+                data.setDouble("KumokoPortalX", player.posX);
+                data.setDouble("KumokoPortalY", player.posY);
+                data.setDouble("KumokoPortalZ", player.posZ);
+            }
+
+            int acidTimer = data.getInteger("AcidRainTimer");
+            if (acidTimer != 0) {
+                data.setInteger("AcidRainTimer", acidTimer - 1);
+                double ax = data.getDouble("AcidRainX");
+                double ay = data.getDouble("AcidRainY");
+                double az = data.getDouble("AcidRainZ");
+                if (acidTimer % 10 == 0) {
+                    AxisAlignedBB acidBox = AxisAlignedBB.getBoundingBox(ax - 7.0D, ay - 8.0D, az - 7.0D, ax + 7.0D, ay + 1.0D, az + 7.0D);
+                    List lista = player.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, acidBox);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion) && !(ent instanceof EntityAracneMate)) {
+                            ent.attackEntityFrom(DamageSource.magic, 5.0F);
+                            ent.addPotionEffect(new PotionEffect(Potion.poison.id, 100, 2));
                         }
                     }
-                    player.addChatMessage(new ChatComponentText("Prision de Lianas Espinosas activada."));
-                    stack.damageItem(1, player);
                 }
-                return stack;
             }
-        }.setUnlocalizedName("vinePrison").setTextureName("vine").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
-        GameRegistry.registerItem(vinePrison, "vinePrison");
+
+            if (player.isPotionActive(Potion.poison)) {
+                player.removePotionEffect(Potion.poison.id);
+            }
+            player.addPotionEffect(new PotionEffect(Potion.nightVision.id, 300, 0, true));
+            player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 40, 1, true));
+            player.addPotionEffect(new PotionEffect(Potion.jump.id, 40, 1, true));
+
+            if (forma == 2) {
+                player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 60, 0, true));
+            }
+            if (forma == 3 || forma == 5) {
+                player.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 60, 0, true));
+                player.extinguish();
+            }
+            if (forma == 5) {
+                player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 60, 1, true));
+                player.addPotionEffect(new PotionEffect(Potion.resistance.id, 60, 1, true));
+            }
+        }
+
+        if (player.isCollidedHorizontally) {
+            player.motionY = 0.25D;
+        }
+    }
+
+    @SubscribeEvent
+    public void onLivingAttack(LivingAttackEvent event) {
+        if (event.entityLiving instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.entityLiving;
+            int forma = getForma(player);
+            if (event.source == DamageSource.fall) {
+                event.setCanceled(true);
+            }
+            if ((forma == 3 || forma == 5) && event.source.isFireDamage()) {
+                event.setCanceled(true);
+            }
+            if (forma == 5 && event.source == DamageSource.inFire) {
+                event.setCanceled(true);
+            }
+            if (player.riddenByEntity != null && event.source.getEntity() == player.riddenByEntity) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onLivingDeath(LivingDeathEvent event) {
+        if (event.source != null && event.source.getEntity() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.source.getEntity();
+            if (!player.worldObj.isRemote) {
+                player.heal(4.0F);
+                player.getFoodStats().addStats(4, 0.5F);
+                if (getForma(player) == 3) {
+                    event.entityLiving.dropItem(dragonScale, 1);
+                }
+            }
+        }
+    }
+}
+
 
         darkCloudMeteor = new Item() {
             @Override
