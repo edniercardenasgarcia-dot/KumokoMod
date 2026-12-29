@@ -27,7 +27,6 @@ public class ClientProxy extends KumokoMod.CommonProxy {
         dragonModel = new ModelDragonQueen();
         birdModel = new ModelBirdQueen();
         goddessModel = new ModelTempestGoddess();
-
         MinecraftForge.EVENT_BUS.register(this);
 
         RenderingRegistry.registerEntityRenderingHandler(EntityAracneMate.class, new RenderLiving(new ModelAracneMale(), 0.7F) {
@@ -104,7 +103,13 @@ public class ClientProxy extends KumokoMod.CommonProxy {
 
         if (forma == 2) {
             activeModel = beeModel;
-                    } else if (forma == 4) {
+            activeTex = BeeQueenTexture.get();
+            yOffset = -1.65F;
+        } else if (forma == 3) {
+            activeModel = dragonModel;
+            activeTex = DragonQueenTexture.get();
+            yOffset = -1.55F;
+        } else if (forma == 4) {
             activeModel = birdModel;
             activeTex = BirdQueenTexture.get();
             yOffset = -1.65F;
@@ -115,8 +120,12 @@ public class ClientProxy extends KumokoMod.CommonProxy {
         }
 
         GL11.glTranslatef(0.0F, yOffset, 0.0F);
+        activeModel.onGround = player.getSwingProgress(partial);
 
-                    GL11.glEnable(GL11.GL_CULL_FACE);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(activeTex);
+        activeModel.render(player, limbSwing, limbAmount, age, headYaw - yaw, pitch, 0.0625F);
+
+        GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glPopMatrix();
     }
 
@@ -129,18 +138,5 @@ public class ClientProxy extends KumokoMod.CommonProxy {
                 event.setCanceled(true);
             }
         }
-    }
-}
-
-        }
-
-        GL11.glTranslatef(0.0F, yOffset, 0.0F);
-        activeModel.onGround = player.getSwingProgress(partial);
-
-        Minecraft.getMinecraft().getTextureManager().bindTexture(activeTex);
-        activeModel.render(player, limbSwing, limbAmount, age, headYaw - yaw, pitch, 0.0625F);
-
-        GL11.glEnable(GL11.GL_CULL_FACE);
-        GL11.glPopMatrix();
     }
 }
