@@ -37,9 +37,8 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.EnumHelper;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
 
 import java.util.List;
 
@@ -108,8 +107,21 @@ public class KumokoMod {
     public static Item queenElixir;
     public static Item chitinCore;
 
-    @EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static Item acidRainCloud;
+    public static Item cloudDevour;
+    public static Item stormTornado;
+    public static Item divineLightning;
+    public static Item thornHail;
+    public static Item cloudDragonRoar;
+    public static Item vinePrison;
+    public static Item darkCloudMeteor;
+    public static Item soulDrainMist;
+    public static Item dragonWingGale;
+    public static Item tempestEclipse;
+    public static Item netherSightEye;
+    public static Item portalReturnStone;
+    public static Item homeBedFeather;
+
         EntityRegistry.registerModEntity(EntityAracneMate.class, "AracneMate", 1, this, 80, 3, true);
         EntityRegistry.registerModEntity(EntitySpiderMinion.class, "SpiderMinion", 2, this, 80, 3, true);
         EntityRegistry.registerModEntity(EntitySpeciesBaby.class, "SpeciesBaby", 3, this, 80, 3, true);
@@ -137,9 +149,10 @@ public class KumokoMod {
                     Vec3 look = player.getLookVec();
                     EntitySmallFireball fireball = new EntitySmallFireball(world, player, look.xCoord, look.yCoord, look.zCoord);
                     fireball.posY = player.posY + player.getEyeHeight();
-                    world.spawnEntityInWorld(fireball);
-                    stack.damageItem(1, player);
-                }
+                                        if (siguiente == 6) {
+                        siguiente = 1;
+                    }
+
                 return stack;
             }
         }.setUnlocalizedName("dragonBreath").setTextureName("fireball").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
@@ -420,7 +433,170 @@ public class KumokoMod {
         beeStingerBlade = new ItemSword(toolAbeja) {
             @Override
             public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
-                target.addPotionEffect(new PotionEffect(Potion.poison.id, 200, 2));
+                        acidRainCloud = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (!world.isRemote) {
+                    if (getForma(player) != 5) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Diosa de la Tempestad."));
+                        return stack;
+                    }
+                    player.getEntityData().setInteger("AcidRainTimer", 160);
+                    player.getEntityData().setDouble("AcidRainX", player.posX);
+                    player.getEntityData().setDouble("AcidRainY", player.posY + 5.0D);
+                    player.getEntityData().setDouble("AcidRainZ", player.posZ);
+                    player.addChatMessage(new ChatComponentText("Nube de Lluvia Acida invocada."));
+                    stack.damageItem(1, player);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("acidRainCloud").setTextureName("ghast_tear").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(acidRainCloud, "acidRainCloud");
+
+        cloudDevour = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (!world.isRemote) {
+                    if (getForma(player) != 5) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Diosa de la Tempestad."));
+                        return stack;
+                    }
+                    AxisAlignedBB box = player.boundingBox.expand(8.0D, 6.0D, 8.0D);
+                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion) && !(ent instanceof EntityAracneMate)) {
+                            ent.setPositionAndUpdate(player.posX, player.posY + 0.5D, player.posZ);
+                            ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 28.0F);
+                            player.heal(10.0F);
+                            player.getFoodStats().addStats(10, 1.0F);
+                            world.playSoundAtEntity(player, "random.eat", 1.5F, 0.7F);
+                            player.addChatMessage(new ChatComponentText("Enemigo devorado por la nube."));
+                            stack.damageItem(1, player);
+                            break;
+                        }
+                    }
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("cloudDevour").setTextureName("fermented_spider_eye").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(cloudDevour, "cloudDevour");
+
+        stormTornado = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (!world.isRemote) {
+                    if (getForma(player) != 5) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Diosa de la Tempestad."));
+                        return stack;
+                    }
+                    AxisAlignedBB box = player.boundingBox.expand(14.0D, 8.0D, 14.0D);
+                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion) && !(ent instanceof EntityAracneMate)) {
+                            ent.motionX = (player.posX - ent.posX) * 0.35D;
+                            ent.motionZ = (player.posZ - ent.posZ) * 0.35D;
+                            ent.motionY = 1.65D;
+                            ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 14.0F);
+                        }
+                    }
+                    world.playSoundAtEntity(player, "mob.enderdragon.wings", 1.5F, 0.6F);
+                    stack.damageItem(1, player);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("stormTornado").setTextureName("feather").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(stormTornado, "stormTornado");
+
+        divineLightning = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (!world.isRemote) {
+                    if (getForma(player) != 5) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Diosa de la Tempestad."));
+                        return stack;
+                    }
+                    Vec3 mira = player.getLookVec();
+                    for (int step = 2; step != 40; step++) {
+                        double px = player.posX + mira.xCoord * step;
+                        double py = player.posY + player.getEyeHeight() + mira.yCoord * step;
+                        double pz = player.posZ + mira.zCoord * step;
+                        int bx = MathHelper.floor_double(px);
+                        int by = MathHelper.floor_double(py);
+                        int bz = MathHelper.floor_double(pz);
+                        if (!world.isAirBlock(bx, by, bz) || step == 39) {
+                            world.addWeatherEffect(new EntityLightningBolt(world, bx, by, bz));
+                            world.addWeatherEffect(new EntityLightningBolt(world, bx + 2, by, bz));
+                            world.addWeatherEffect(new EntityLightningBolt(world, bx - 2, by, bz));
+                            break;
+                        }
+                    }
+                    stack.damageItem(1, player);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("divineLightning").setTextureName("blaze_rod").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(divineLightning, "divineLightning");
+
+        thornHail = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (!world.isRemote) {
+                    if (getForma(player) != 5) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Diosa de la Tempestad."));
+                        return stack;
+                    }
+                    AxisAlignedBB box = player.boundingBox.expand(12.0D, 6.0D, 12.0D);
+                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion) && !(ent instanceof EntityAracneMate)) {
+                            ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 16.0F);
+                            ent.addPotionEffect(new PotionEffect(Potion.poison.id, 200, 2));
+                        }
+                    }
+                    world.playSoundAtEntity(player, "random.bow", 1.2F, 1.4F);
+                    stack.damageItem(1, player);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("thornHail").setTextureName("arrow").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(thornHail, "thornHail");
+
+        cloudDragonRoar = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (!world.isRemote) {
+                    if (getForma(player) != 5) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Diosa de la Tempestad."));
+                        return stack;
+                    }
+                    AxisAlignedBB box = player.boundingBox.expand(12.0D, 6.0D, 12.0D);
+                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion) && !(ent instanceof EntityAracneMate)) {
+                            ent.motionX = (ent.posX - player.posX) * 0.8D;
+                            ent.motionZ = (ent.posZ - player.posZ) * 0.8D;
+                            ent.motionY = 0.7D;
+                            ent.setFire(8);
+                            ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 18.0F);
+                        }
+                    }
+                    world.playSoundAtEntity(player, "mob.enderdragon.growl", 1.5F, 0.9F);
+                    stack.damageItem(1, player);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("cloudDragonRoar").setTextureName("fire_charge").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+
                 return super.hitEntity(stack, target, attacker);
             }
         }.setUnlocalizedName("beeStingerBlade").setTextureName("golden_sword").setCreativeTab(tabKumoko);
