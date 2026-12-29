@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.opengl.GL11;
@@ -17,6 +18,7 @@ public class ClientProxy extends KumokoMod.CommonProxy {
     private ModelBeeQueen beeModel;
     private ModelDragonQueen dragonModel;
     private ModelBirdQueen birdModel;
+    private ModelTempestGoddess goddessModel;
 
     @Override
     public void registerRenderers() {
@@ -24,6 +26,8 @@ public class ClientProxy extends KumokoMod.CommonProxy {
         beeModel = new ModelBeeQueen();
         dragonModel = new ModelDragonQueen();
         birdModel = new ModelBirdQueen();
+        goddessModel = new ModelTempestGoddess();
+
         MinecraftForge.EVENT_BUS.register(this);
 
         RenderingRegistry.registerEntityRenderingHandler(EntityAracneMate.class, new RenderLiving(new ModelAracneMale(), 0.7F) {
@@ -100,16 +104,34 @@ public class ClientProxy extends KumokoMod.CommonProxy {
 
         if (forma == 2) {
             activeModel = beeModel;
-            activeTex = BeeQueenTexture.get();
-            yOffset = -1.65F;
-        } else if (forma == 3) {
-            activeModel = dragonModel;
-            activeTex = DragonQueenTexture.get();
-            yOffset = -1.55F;
-        } else if (forma == 4) {
+                    } else if (forma == 4) {
             activeModel = birdModel;
             activeTex = BirdQueenTexture.get();
             yOffset = -1.65F;
+        } else if (forma == 5) {
+            activeModel = goddessModel;
+            activeTex = TempestGoddessTexture.get();
+            yOffset = -1.75F;
+        }
+
+        GL11.glTranslatef(0.0F, yOffset, 0.0F);
+
+                    GL11.glEnable(GL11.GL_CULL_FACE);
+        GL11.glPopMatrix();
+    }
+
+    @SubscribeEvent
+    public void onFogDensity(EntityViewRenderEvent.FogDensity event) {
+        if (event.entity instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.entity;
+            if (KumokoMod.tieneOjoNether(player)) {
+                event.density = 0.0F;
+                event.setCanceled(true);
+            }
+        }
+    }
+}
+
         }
 
         GL11.glTranslatef(0.0F, yOffset, 0.0F);
