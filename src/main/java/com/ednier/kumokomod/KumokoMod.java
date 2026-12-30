@@ -215,7 +215,7 @@ public class KumokoMod {
         nectarAracnido = arachnidNectar;
 
         venomStinger = new ItemSword(toolAracne) {
-        birdLaser = new Item() {
+        birdLaser = new Item() 
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
                 player.swingItem();
