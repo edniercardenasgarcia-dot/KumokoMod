@@ -214,7 +214,9 @@ public class KumokoMod {
         GameRegistry.registerItem(arachnidNectar, "arachnidNectar");
         nectarAracnido = arachnidNectar;
 
-        venomStinger = new ItemSword(toolAracne) 
+                 venomStinger = new ItemSword(toolAracne).setUnlocalizedName("venomStinger").setTextureName("spider_eye").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(venomStinger, "venomStinger");
+
         birdLaser = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
