@@ -1109,3 +1109,14 @@ public class KumokoMod {
                         double bz = data.getDouble("KumokoBedZ");
                         player.setPositionAndUpdate(bx, by, bz);
                         player.fallDistance = 0.0F;
+                        player.addChatMessage(new ChatComponentText("Teletransportado a tu cama."));
+                    } else {
+                        player.addChatMessage(new ChatComponentText("Aun no has dormido en ninguna cama."));
+                    }
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("homeBedFeather").setTextureName("feather").setCreativeTab(tabKumoko).setMaxStackSize(1);
+        GameRegistry.registerItem(homeBedFeather, "homeBedFeather");
+    }
+}
