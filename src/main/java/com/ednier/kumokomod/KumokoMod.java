@@ -801,44 +801,7 @@ public class KumokoMod {
     }
 
 
-    public void serverLoad(FMLServerStartingEvent event) {
-        event.registerServerCommand(new CommandBase() {
-            @Override
-            public String getCommandName() {
-                return "kumoko";
-            }
-
-            @Override
-            public String getCommandUsage(ICommandSender sender) {
-                return "/kumoko [1|2|3|4|5]";
-            }
-
-            @Override
-            public void processCommand(ICommandSender sender, String[] args) {
-                if (sender instanceof EntityPlayer && args.length != 0) {
-                    EntityPlayer player = (EntityPlayer) sender;
-                    int f = parseIntBounded(sender, args[0], 1, 5);
-                    setForma(player, f);
-                    player.addChatMessage(new ChatComponentText("Transformado en: " + getNombreForma(f)));
-                }
-            }
-        });
-    }
-
-    public static String getNombreForma(int forma) {
-        if (forma == 1) return "Spider Queen";
-        if (forma == 2) return "Reina Abeja";
-        if (forma == 3) return "Dragona Oriental";
-        if (forma == 4) return "Ave del Paraiso";
-        if (forma == 5) return "Diosa de la Tempestad Carmesi";
-        return "Spider Queen";
-    }
-
-    public static boolean tieneOjoNether(EntityPlayer player) {
-        if (player == null || netherSightEye == null) return false;
-        return player.inventory.hasItem(netherSightEye);
-    }
-
+    
     public static void inicializarDataWatcher(EntityPlayer player) {
         if (player == null) return;
         try {
