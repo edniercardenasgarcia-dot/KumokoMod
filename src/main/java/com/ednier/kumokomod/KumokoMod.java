@@ -529,7 +529,10 @@ public class KumokoMod {
                 }
             }
         });
+        registrarItemsFaltantes();
+        registrarItemsFinales();
     }
+
 
     public static String getNombreForma(int forma) {
         if (forma == 1) return "Spider Queen";
