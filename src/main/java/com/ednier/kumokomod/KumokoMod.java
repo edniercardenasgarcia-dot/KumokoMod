@@ -540,9 +540,9 @@ public class KumokoMod {
         return "Spider Queen";
     }
 
-        public static boolean tieneOjoNether(EntityPlayer player) {
+            public static boolean tieneOjoNether(EntityPlayer player) {
         if (player == null) return false;
-        for (int i = 0; i < player.inventory.mainInventory.length; i++) {
+        for (int i = 0; i != player.inventory.mainInventory.length; i++) {
             ItemStack stack = player.inventory.mainInventory[i];
             if (stack != null && stack.getItem() == netherSightEye) {
                 return true;
@@ -551,7 +551,21 @@ public class KumokoMod {
         return false;
     }
 
-        }.setUnlocalizedName("dragonOrb").setTextureName("ender_pearl").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(64);
+    public static void registrarItemsExtra() {
+        Item thunderRod = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                if (!world.isRemote) {
+                    MovingObjectPosition mop = getMovingObjectPositionFromPlayer(world, player, false);
+                    if (mop != null && mop.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
+                        world.addWeatherEffect(new EntityLightningBolt(world, mop.blockX, mop.blockY + 1, mop.blockZ));
+                        stack.damageItem(1, player);
+                    }
+                }
+                return stack;
+            }
+        };
+
         GameRegistry.registerItem(dragonOrb, "dragonOrb");
 
         webBomb = new Item() {
