@@ -535,8 +535,7 @@ public class KumokoMod {
                 }
             }
         });
-        registrarItemsFaltantes();
-        registrarItemsFinales();
+        
     }
 
 
@@ -718,7 +717,6 @@ public class KumokoMod {
             }
         }.setUnlocalizedName("divineLightning").setTextureName("blaze_rod").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
         GameRegistry.registerItem(divineLightning, "divineLightning");
-
         thornHail = new Item() {
             @Override
             public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -732,6 +730,43 @@ public class KumokoMod {
                     List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
                     for (int i = 0; i != lista.size(); i++) {
                         EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion) && !(ent instanceof EntityAracneMate)) {
+                            ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 16.0F);
+                            ent.addPotionEffect(new PotionEffect(Potion.poison.id, 160, 2));
+                        }
+                    }
+                    stack.damageItem(1, player);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("thornHail").setTextureName("snowball").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(thornHail, "thornHail");
+
+        cloudDragonRoar = new Item() {
+            @Override
+            public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+                player.swingItem();
+                if (!world.isRemote) {
+                    if (getForma(player) != 5) {
+                        player.addChatMessage(new ChatComponentText("Solo usable en forma Diosa de la Tempestad."));
+                        return stack;
+                    }
+                    world.playSoundAtEntity(player, "mob.enderdragon.growl", 2.0F, 0.7F);
+                    AxisAlignedBB box = player.boundingBox.expand(16.0D, 8.0D, 16.0D);
+                    List lista = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+                    for (int i = 0; i != lista.size(); i++) {
+                        EntityLivingBase ent = (EntityLivingBase) lista.get(i);
+                        if (ent != player && !(ent instanceof EntitySpeciesBaby) && !(ent instanceof EntitySpiderMinion) && !(ent instanceof EntityAracneMate)) {
+                            ent.attackEntityFrom(DamageSource.causePlayerDamage(player), 22.0F);
+                            ent.motionY = 0.8D;
+                        }
+                    }
+                    stack.damageItem(1, player);
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("cloudDragonRoar").setTextureName("dragon_egg").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(cloudDragonRoar, "cloudDragonRoar");
 
         vinePrison = new Item() {
             @Override
@@ -752,20 +787,19 @@ public class KumokoMod {
                             int x = MathHelper.floor_double(ent.posX);
                             int y = MathHelper.floor_double(ent.posY);
                             int z = MathHelper.floor_double(ent.posZ);
-                                                        if (world.isAirBlock(x, y, z)) {
+                            if (world.isAirBlock(x, y, z)) {
                                 world.setBlock(x, y, z, Blocks.packed_ice);
                             }
                         }
                     }
-                    stack.stackSize--;
+                    stack.damageItem(1, player);
                 }
                 return stack;
             }
-        }.setUnlocalizedName("thornHail").setTextureName("snowball").setCreativeTab(tabKumoko);
-        GameRegistry.registerItem(thornHail, "thornHail");
-    }}
+        }.setUnlocalizedName("vinePrison").setTextureName("vine").setCreativeTab(tabKumoko).setMaxStackSize(1).setMaxDamage(128);
+        GameRegistry.registerItem(vinePrison, "vinePrison");
+    }
 
-    @EventHandler
 
     public void serverLoad(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandBase() {
