@@ -757,7 +757,7 @@ public class KumokoMod {
             }
         }.setUnlocalizedName("thornHail").setTextureName("snowball").setCreativeTab(tabKumoko);
         GameRegistry.registerItem(thornHail, "thornHail");
-    }
+    }}
 
     @EventHandler
 
