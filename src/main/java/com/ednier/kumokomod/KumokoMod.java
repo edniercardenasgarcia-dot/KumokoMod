@@ -743,8 +743,21 @@ public class KumokoMod {
                             int x = MathHelper.floor_double(ent.posX);
                             int y = MathHelper.floor_double(ent.posY);
                             int z = MathHelper.floor_double(ent.posZ);
-                            if (world.isAirBlock(x, y, z)) {
-                                    @EventHandler
+                                                        if (world.isAirBlock(x, y, z)) {
+                                world.setBlock(x, y, z, Blocks.packed_ice);
+                            }
+                        }
+                    }
+                    stack.stackSize--;
+                }
+                return stack;
+            }
+        }.setUnlocalizedName("thornHail").setTextureName("snowball").setCreativeTab(tabKumoko);
+        GameRegistry.registerItem(thornHail, "thornHail");
+    }
+
+    @EventHandler
+
     public void serverLoad(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandBase() {
             @Override
@@ -955,7 +968,8 @@ public class KumokoMod {
             }
         }
     }
-}
+    public static void registrarItemsFinales() {
+
 
 
         darkCloudMeteor = new Item() {
