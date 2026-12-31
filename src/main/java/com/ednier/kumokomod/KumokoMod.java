@@ -411,7 +411,13 @@ public class KumokoMod {
             }
         }.setUnlocalizedName("homeBedFeather").setTextureName("feather").setCreativeTab(tabKumoko).setMaxStackSize(1);
         GameRegistry.registerItem(homeBedFeather, "homeBedFeather");
+    
+        registrarItemsFaltantes();
+        registrarItemsFinales();
     }
+
+ 
+
 
     private Item crearInvocador(String nombre, final int tipo, final String titulo) {
         Item item = new Item() {
