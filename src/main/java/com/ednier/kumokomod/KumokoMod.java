@@ -564,7 +564,8 @@ public class KumokoMod {
                 }
                 return stack;
             }
-        
+                }.setUnlocalizedName("dragonOrb").setTextureName("ender_eye").setCreativeTab(tabKumoko);
+
 
 
         GameRegistry.registerItem(dragonOrb, "dragonOrb");
